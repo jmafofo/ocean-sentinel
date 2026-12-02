@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView,
+  View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView, Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { isLoggedIn, getUser, logout } from '../services/auth';
+import { deleteAccount } from '../services/api';
 import { getSightingCount, getUniqueSpeciesCount } from '../services/database';
 import LoginScreen from './LoginScreen';
 
@@ -67,6 +68,36 @@ export default function ProfileScreen({ route, navigation }) {
             setLoggedIn(false);
             setUser(null);
             onLogout?.();
+          },
+        },
+      ]
+    );
+  };
+
+  const signedOut = async () => {
+    await logout();
+    setLoggedIn(false);
+    setUser(null);
+    onLogout?.();
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      'Delete your account?',
+      'This permanently removes your UAEAngler account, profile, catches, posts and comments, on the app and on uaeangler.com. It cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete account',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const result = await deleteAccount();
+              await signedOut();
+              Alert.alert(result.deleted ? 'Account deleted' : 'Request received', result.deleted ? 'Your account has been deleted.' : result.message);
+            } catch (err) {
+              Alert.alert('Could not delete your account', err.message === 'SESSION_EXPIRED' ? 'Please sign in again and retry.' : err.message);
+            }
           },
         },
       ]
@@ -151,7 +182,7 @@ export default function ProfileScreen({ route, navigation }) {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>// SETTINGS</Text>
 
-          <TouchableOpacity style={styles.actionRow} onPress={() => {}}>
+          <TouchableOpacity style={styles.actionRow} onPress={() => Linking.openURL(`https://uaeangler.com/creators/${encodeURIComponent(username)}`)}>
             <Ionicons name="globe-outline" size={18} color={C.sub} />
             <Text style={styles.actionText}>Creator Profile</Text>
             <Text style={styles.actionUrl}>uaeangler.com/creators/{username}</Text>
@@ -161,6 +192,12 @@ export default function ProfileScreen({ route, navigation }) {
           <TouchableOpacity style={styles.actionRow} onPress={handleLogout}>
             <Ionicons name="log-out-outline" size={18} color="#ef5350" />
             <Text style={[styles.actionText, { color: '#ef5350' }]}>Sign Out</Text>
+            <Ionicons name="chevron-forward" size={14} color={C.dim} />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionRow} onPress={handleDelete} accessibilityRole="button" accessibilityLabel="Delete account">
+            <Ionicons name="trash-outline" size={18} color="#ef5350" />
+            <Text style={[styles.actionText, { color: '#ef5350' }]}>Delete Account</Text>
             <Ionicons name="chevron-forward" size={14} color={C.dim} />
           </TouchableOpacity>
         </View>

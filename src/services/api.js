@@ -52,6 +52,47 @@ async function apiFetch(path, options = {}, retry = true) {
   return res;
 }
 
+// ── Account ───────────────────────────────────────────────────────────────────
+
+/**
+ * Delete the signed-in member's account (Apple 5.1.1(v)).
+ * Returns { deleted: true } or { deleted: false, pending: true, message }.
+ */
+export async function deleteAccount() {
+  const res = await apiFetch('/api/account/delete', { method: 'POST', body: JSON.stringify({ confirm: 'DELETE' }) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok && res.status !== 202) throw new Error(body.error ?? `Could not delete the account (HTTP ${res.status})`);
+  return body;
+}
+
+/** Report a feed post or comment for review by UAEAngler. */
+export async function reportContent(targetType, targetId, category, reason) {
+  const res = await apiFetch('/api/forum/report', {
+    method: 'POST',
+    body: JSON.stringify({ target_type: targetType, target_id: targetId, category, ...(reason ? { reason } : {}) }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 409) return { already: true };
+  if (!res.ok) throw new Error(body.error ?? 'Could not send the report');
+  return body;
+}
+
+/** Block a member: their posts and comments are hidden from you. */
+export async function blockUser(userId) {
+  const res = await apiFetch('/api/blocks', { method: 'POST', body: JSON.stringify({ user_id: userId }) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? 'Could not block this member');
+  return body;
+}
+
+/** Ids of members you have blocked. */
+export async function fetchBlockedIds() {
+  const res = await apiFetch('/api/blocks');
+  if (!res.ok) return [];
+  const body = await res.json().catch(() => ({}));
+  return (body.blocks ?? []).map((b) => b.blocked_id);
+}
+
 // ── Species ───────────────────────────────────────────────────────────────────
 
 /**
@@ -128,6 +169,11 @@ export async function identifyFish(imageUri, location = null) {
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
+    if (res.status === 402) {
+      const limitErr = new Error('DAILY_LIMIT');
+      limitErr.limit = errBody.limit ?? 5;
+      throw limitErr;
+    }
     const msg = errBody.error ?? `Identification failed (HTTP ${res.status})`;
     throw new Error(msg);
   }

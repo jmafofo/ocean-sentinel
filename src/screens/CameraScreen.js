@@ -133,6 +133,14 @@ export default function CameraScreen({ navigation }) {
       setCapturedUri(null);
     } catch (err) {
       const msg = err.message ?? '';
+      if (msg === 'DAILY_LIMIT') {
+        // No purchase link here: the UAE App Store does not allow sending people to buy outside the app.
+        Alert.alert(
+          'Daily limit reached',
+          `You have used today's ${err.limit} free identifications. You can identify more fish tomorrow.`,
+        );
+        return;
+      }
       let userMessage;
       if (msg === 'SESSION_EXPIRED') {
         userMessage = 'Your session has expired. Please sign in again from the Profile tab.';

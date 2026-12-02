@@ -13,6 +13,8 @@ import {
 } from '../services/database';
 import { isModelLoaded } from '../services/fishIdentifier';
 import fishSpecies from '../data/fishSpecies.json';
+
+const SHOW_MOLECULAR = false;
 import AdBanner from '../components/AdBanner';
 
 // ── Palette ───────────────────────────────────────────────────────────────────
@@ -246,7 +248,8 @@ export default function HomeScreen({ navigation }) {
             accentColor={C.blue}
             onPress={() => navigation.navigate('Pollution')}
           />
-          <ToolCard
+          {/* Molecular markers stay hidden until they run on real sequencing data, not samples. */}
+          {SHOW_MOLECULAR && <ToolCard
             title="MOLECULAR MARKERS"
             sub="DNA barcode identification using marker panel analysis"
             icon="flask-outline"
@@ -254,7 +257,7 @@ export default function HomeScreen({ navigation }) {
             iconColor={C.accent}
             accentColor={C.accent}
             onPress={() => navigation.navigate('Molecular')}
-          />
+          />}
         </View>
 
         {/* ── Field Protocol ───────────────────────────────────────────── */}

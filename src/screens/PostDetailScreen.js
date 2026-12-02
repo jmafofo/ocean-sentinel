@@ -1,13 +1,13 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image, ScrollView,
-  TextInput, ActivityIndicator, KeyboardAvoidingView, Platform,
+  TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
-  likePost, unlikePost, fetchPostComments, addPostComment,
+  likePost, unlikePost, fetchPostComments, addPostComment, reportContent, blockUser, fetchBlockedIds,
 } from '../services/api';
 
 const C = {
@@ -52,11 +52,38 @@ function Avatar({ uri, name, size = 36 }) {
   );
 }
 
+const REPORT_REASONS = [
+  { text: 'Spam', category: 'spam' },
+  { text: 'Abusive or offensive', category: 'abuse' },
+  { text: 'False information', category: 'misinformation' },
+  { text: 'Something else', category: 'other' },
+];
+
+/** Ask why, then send the report. Apple guideline 1.2. */
+function askReport(targetType, targetId) {
+  Alert.alert('Report', 'Why are you reporting this? UAEAngler reviews every report.', [
+    ...REPORT_REASONS.map(r => ({
+      text: r.text,
+      onPress: async () => {
+        try {
+          const res = await reportContent(targetType, targetId, r.category);
+          Alert.alert('Thank you', res.already ? 'You have already reported this.' : 'We will review it. Content reported by several members is hidden straight away.');
+        } catch (err) {
+          Alert.alert('Report not sent', err.message);
+        }
+      },
+    })),
+    { text: 'Cancel', style: 'cancel' },
+  ]);
+}
+
 export default function PostDetailScreen({ route, navigation }) {
   const { post } = route.params ?? {};
   const [liked, setLiked] = useState(post?.has_liked ?? false);
   const [likesCount, setLikesCount] = useState(post?.likes_count ?? 0);
   const [comments, setComments] = useState([]);
+  const [blocked, setBlocked] = useState([]);
+  useEffect(() => { fetchBlockedIds().then(setBlocked).catch(() => {}); }, []);
   const [loadingComments, setLoadingComments] = useState(true);
   const [commentText, setCommentText] = useState('');
   const [sending, setSending] = useState(false);
@@ -111,6 +138,31 @@ export default function PostDetailScreen({ route, navigation }) {
   const media = post?.media ?? [];
   const images = media.filter(m => m.media_type === 'image');
 
+  const name = (p) => p?.display_name ?? p?.username ?? 'this member';
+  const askBlock = (userId, who, after) => {
+    if (!userId) return;
+    Alert.alert(`Block ${who}?`, 'You will no longer see their posts or comments. They are not told.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Block', style: 'destructive',
+        onPress: async () => {
+          try { await blockUser(userId); setBlocked(b => [...b, userId]); after?.(); }
+          catch (err) { Alert.alert('Could not block', err.message); }
+        },
+      },
+    ]);
+  };
+  const postMenu = () => Alert.alert('Post', undefined, [
+    { text: 'Report post', onPress: () => askReport('post', post.id) },
+    ...(post?.user_id ? [{ text: `Block ${name(post.profile)}`, style: 'destructive', onPress: () => askBlock(post.user_id, name(post.profile), () => navigation.goBack()) }] : []),
+    { text: 'Cancel', style: 'cancel' },
+  ]);
+  const commentMenu = (c) => Alert.alert('Comment', undefined, [
+    { text: 'Report comment', onPress: () => askReport('post_comment', c.id) },
+    ...(c.user_id ? [{ text: `Block ${name(c.profiles)}`, style: 'destructive', onPress: () => askBlock(c.user_id, name(c.profiles)) }] : []),
+    { text: 'Cancel', style: 'cancel' },
+  ]);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
@@ -123,7 +175,9 @@ export default function PostDetailScreen({ route, navigation }) {
             <Ionicons name="arrow-back" size={20} color={C.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>POST</Text>
-          <View style={{ width: 38 }} />
+          <TouchableOpacity onPress={postMenu} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Report or block">
+            <Ionicons name="ellipsis-horizontal" size={20} color={C.text} />
+          </TouchableOpacity>
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
@@ -179,15 +233,15 @@ export default function PostDetailScreen({ route, navigation }) {
             ) : comments.length === 0 ? (
               <Text style={styles.noComments}>No comments yet. Be the first to comment.</Text>
             ) : (
-              comments.map(c => (
-                <View key={c.id} style={styles.commentRow}>
+              comments.filter(c => !blocked.includes(c.user_id)).map(c => (
+                <TouchableOpacity key={c.id} style={styles.commentRow} onLongPress={() => commentMenu(c)} activeOpacity={0.8} accessibilityHint="Long press to report or block">
                   <Avatar uri={c.profiles?.avatar_url} name={c.profiles?.display_name ?? c.profiles?.username} size={28} />
                   <View style={styles.commentBubble}>
                     <Text style={styles.commentAuthor}>{c.profiles?.display_name ?? c.profiles?.username ?? 'Angler'}</Text>
                     <Text style={styles.commentBody}>{c.body}</Text>
                     <Text style={styles.commentTime}>{formatTimeAgo(c.created_at)}</Text>
                   </View>
-                </View>
+                </TouchableOpacity>
               ))
             )}
             <View style={{ height: 20 }} />

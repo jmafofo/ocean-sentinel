@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 import {
-  fetchFeedPosts, fetchPublicCatches,
+  fetchFeedPosts, fetchPublicCatches, fetchBlockedIds,
 } from '../services/api';
 
 const C = {
@@ -153,7 +153,8 @@ export default function CommunityScreen({ navigation }) {
       const posts = (postsRes.posts ?? []).map(p => ({ ...p, _type: 'post' }));
       const catches = (catchesRes.catches ?? []).map(c => ({ ...c, _type: 'catch' }));
 
-      const merged = [...posts, ...catches].sort((a, b) => {
+      const blocked = await fetchBlockedIds().catch(() => []);
+      const merged = [...posts, ...catches].filter(i => !blocked.includes(i.user_id)).sort((a, b) => {
         return new Date(b.created_at) - new Date(a.created_at);
       });
 
