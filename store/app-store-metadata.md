@@ -33,39 +33,30 @@ AI Fish ID & Catch Diary
 
 ### Description (4000 chars max)
 ```
-Ocean Sentinel is the AI-powered fishing companion built for anglers in the UAE and beyond.
+Ocean Sentinel is the fish identification app from UAEAngler, built for anglers on the UAE coast.
 
-Point your camera at any fish — live on the boat, on wet sand, or straight from your gallery — and Ocean Sentinel's vision AI identifies the species in seconds. No internet database needed for identification; results come back fast even on a slow connection.
+Photograph a fish on the boat, on the sand or from your gallery, and Ocean Sentinel names the species in seconds, with up to three likely matches, a confidence score and the features that led to each. Results take your stretch of coast into account: the Arabian Gulf or the Gulf of Oman.
 
-KEY FEATURES
+IDENTIFY YOUR CATCH
+Built around the species UAE anglers actually catch, including hammour, kingfish, cobia, trevally, barracuda, sheri and snapper. Identification is based on body shape and fins, so it copes with fish photographed in harsh sun or out of the water. An internet connection is needed for identification.
 
-🐟 INSTANT FISH IDENTIFICATION
-Photograph a fish and get the species name, scientific name, and confidence score in moments. Designed for the conditions UAE anglers actually face: fish photographed on wet sand, covered in mud and algae, under harsh midday sun. Identification is based on body structure, not colour.
+LOG IT TO YOUR ACCOUNT
+Save the catch with its place and time to your UAEAngler account. The same account works on uaeangler.com.
 
-📍 GPS CATCH DIARY
-Every sighting is saved offline to your personal diary with GPS coordinates, timestamp, and confidence score. No account required — your data stays on your device.
+FIND SPOTS
+Browse UAE fishing spots with distance and directions from where you are.
 
-🔍 SPECIES SEARCH
-Browse your full sighting history, search by common or scientific name, and filter by species. Each entry shows the exact location recorded at the time of catch.
+THE COMMUNITY
+Follow other anglers, like and comment on catches, and join local clubs. You can report any post or comment, and block any member.
 
-🌊 POLLUTION DETECTION
-Point the camera at coastal water and Ocean Sentinel assesses pollution indicators — algal bloom, turbidity, discolouration, and floating debris — giving you an overall water quality score. Useful for reporting environmental concerns or choosing your next spot.
+WATER QUALITY
+Photograph coastal water for an indication of visible pollution: algae, cloudy water, discolouration and floating debris.
 
-🧬 MOLECULAR MARKERS (Premium)
-Access genetic marker data for over 150 UAE fish species — useful for researchers, advanced anglers, and tournament verification.
+FREE AND PREMIUM
+Ocean Sentinel is free, with 5 identifications a day. Premium removes the daily limit.
 
-DESIGNED FOR UAE ANGLERS
-Built around species common to UAE waters: Hamour (Grouper), Cobia, Trevally, Kingfish, Barracuda, Bream, Snapper, Emperor, and many more. The AI has been trained on fish as they actually appear when caught — not pristine aquarium specimens.
-
-PRIVACY FIRST
-Your catch photos and GPS data never leave your device unless you choose to sync. No account required to use the app. Location is only accessed while the app is open, never in the background.
-
-PREMIUM PLAN
-Unlock unlimited identifications, advanced pollution analysis, and molecular marker data. Available as an annual subscription.
-
----
-Compatible with iPhone running iOS 16 or later.
-Camera and location permissions are required for core features.
+YOUR DATA
+A free UAEAngler account is needed. Your location is used only while the app is open, to record where a fish was caught and to filter results. You can delete your account at any time from Profile in the app.
 ```
 
 ### Keywords (100 chars max — comma-separated, no spaces after commas)
@@ -76,21 +67,18 @@ fish,fishing,identifier,species,AI,angler,catch log,UAE,marine,ocean,hamour,grou
 
 ### Support URL
 ```
-https://uaeangler.com/support
+https://uaeangler.com/contact
 ```
-> **TODO:** Create this page on the UAE Angler website (basic contact form is fine).
 
 ### Marketing URL (optional)
 ```
 https://uaeangler.com/ocean-sentinel
 ```
-> **TODO:** Create a landing page.
 
 ### Privacy Policy URL (required)
 ```
-https://uaeangler.com/privacy
+https://uaeangler.com/privacy-policy
 ```
-> **TODO:** Ensure the privacy policy covers: camera, location, local SQLite storage, optional cloud sync.
 
 ---
 
@@ -108,7 +96,7 @@ https://uaeangler.com/privacy
 
 ### "What's New" (for v1.0 this field is not shown, but write it for future updates)
 ```
-Initial release — AI fish identification, GPS catch diary, and pollution detection for UAE anglers.
+Delete your account from Profile. Report posts and comments, and block members, in the community. A clear message when you reach the daily identification limit.
 ```
 
 ---
@@ -144,23 +132,20 @@ App Store Connect requires screenshots for each device size you support.
 ## App Review Information
 
 ### Sign-in Required?
-No — the app works fully offline without an account.
+Yes. Provide a demo account in App Store Connect (create one on uaeangler.com for the reviewer; do not use a personal account).
 
 ### Notes for Apple reviewer
 ```
-Ocean Sentinel requires camera and location permissions to function. 
-To test core features:
-1. Launch the app — no sign-in required
-2. Tap the Camera tab and photograph any fish (or use "Upload from Gallery")
-3. The AI returns a species identification within a few seconds
-4. The sighting is saved to the History tab with GPS coordinates
-
-Location is only accessed when the Camera or Pollution tabs are active — never in the background.
-The app does not collect or transmit any user data without explicit opt-in.
+Ocean Sentinel uses a UAEAngler account (email or Google). A demo account is provided.
+1. Sign in with the demo account.
+2. Tap the camera, photograph a fish or pick one from the gallery; the result appears in a few seconds.
+3. Community: open any post, tap ••• to report it or block its author; long-press a comment to report or block.
+4. Account deletion: Profile > Delete Account.
+Free accounts have 5 identifications a day. Location is used only while the app is open.
 ```
 
 ### Demo Account
-Not required (offline-first app).
+Required. Create a dedicated reviewer account and enter it in App Store Connect.
 
 ---
 
@@ -169,12 +154,12 @@ Not required (offline-first app).
 | Tier | Price | Notes |
 |------|-------|-------|
 | Free download | Free | Core identification + diary |
-| Premium (annual) | USD 9.99/year | Unlimited IDs + molecular markers |
+| Premium (annual) | AED 39/year (same price as the website) | Unlimited identifications |
 
 > **TODO:** Create the in-app purchase in App Store Connect once enrolled:
 > - Product ID: `com.oceansentinel.app.premium_annual`
 > - Reference name: Ocean Sentinel Premium
-> - Price: Tier 9 (USD 9.99)
+> - Price: the tier nearest AED 39
 
 ---
 
