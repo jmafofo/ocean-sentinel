@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
+import { shrinkPhoto } from '../services/photo';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -94,7 +95,7 @@ export default function CameraScreen({ navigation }) {
           setTimeout(() => reject(new Error('Camera capture timed out. Please try again.')), 5000)
         ),
       ]);
-      setCapturedUri(photo.uri);
+      setCapturedUri(await shrinkPhoto(photo.uri));
       // Keep torch OFF after capture — re-enable only when retaking
       setTorch(false);
     } catch (err) {
@@ -120,7 +121,11 @@ export default function CameraScreen({ navigation }) {
       aspect: [1, 1],
     });
     if (!result.canceled && result.assets?.[0]?.uri) {
-      setCapturedUri(result.assets[0].uri);
+      try {
+        setCapturedUri(await shrinkPhoto(result.assets[0].uri));
+      } catch (err) {
+        Alert.alert('Photo not usable', err.message);
+      }
     }
   };
 
@@ -158,7 +163,12 @@ export default function CameraScreen({ navigation }) {
   if (capturedUri) {
     return (
       <View style={styles.previewContainer}>
-        <Image source={{ uri: capturedUri }} style={styles.previewImage} resizeMode="cover" />
+        <Image
+          source={{ uri: capturedUri }}
+          style={styles.previewImage}
+          resizeMode="cover"
+          onError={() => { setCapturedUri(null); Alert.alert('Photo not shown', 'Please take the photo again.'); }}
+        />
 
         {/* Overlay */}
         <View style={styles.previewOverlay}>

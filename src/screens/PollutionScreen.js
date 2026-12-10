@@ -1,3 +1,4 @@
+import { shrinkPhoto } from '../services/photo';
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
@@ -45,8 +46,12 @@ export default function PollutionScreen({ navigation }) {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0]);
-      setResults(null);
+      try {
+        setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
+        setResults(null);
+      } catch (err) {
+        Alert.alert('Photo not usable', err.message);
+      }
     }
   };
 
@@ -64,8 +69,12 @@ export default function PollutionScreen({ navigation }) {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0]);
-      setResults(null);
+      try {
+        setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
+        setResults(null);
+      } catch (err) {
+        Alert.alert('Photo not usable', err.message);
+      }
     }
   };
 

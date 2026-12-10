@@ -12,7 +12,7 @@ import {
   getUniqueSpeciesCount, formatTimestamp,
 } from '../services/database';
 import { isModelLoaded } from '../services/fishIdentifier';
-import fishSpecies from '../data/fishSpecies.json';
+import { uaeSpecies, findSpecies } from '../data/species';
 
 const SHOW_MOLECULAR = false;
 import AdBanner from '../components/AdBanner';
@@ -193,7 +193,7 @@ export default function HomeScreen({ navigation }) {
 
           <View style={styles.scanText}>
             <Text style={styles.scanTitle}>SCAN FISH</Text>
-            <Text style={styles.scanSub}>AI IDENTIFICATION  ◆  OFFLINE CAPABLE</Text>
+            <Text style={styles.scanSub}>AI IDENTIFICATION  ◆  PREMIUM</Text>
           </View>
 
           <View style={styles.scanArrow}>
@@ -210,7 +210,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.statsRow}>
           <DataCard value={stats.total}         label="SPECIMENS"  color={C.accent} icon="fish-outline" />
           <DataCard value={stats.species}        label="SPECIES ID" color={C.blue}   icon="layers-outline" />
-          <DataCard value={fishSpecies.length}   label="DATABASE"   color={C.amber}  icon="server-outline" />
+          <DataCard value={uaeSpecies.length}   label="DATABASE"   color={C.amber}  icon="server-outline" />
         </View>
 
         {/* ── Recent Captures ──────────────────────────────────────────── */}
@@ -227,7 +227,7 @@ export default function HomeScreen({ navigation }) {
         {loading ? (
           <ActivityIndicator color={C.accent} style={{ marginVertical: 24 }} />
         ) : recents.length === 0 ? (
-          <EmptyState onPress={() => navigation.navigate('Camera')} />
+          <EmptyState />
         ) : (
           recents.map(s => <CaptureCard key={s.id} sighting={s} />)
         )}
@@ -293,7 +293,7 @@ function DataCard({ value, label, color, icon }) {
 
 // ── CaptureCard ───────────────────────────────────────────────────────────────
 function CaptureCard({ sighting }) {
-  const species = fishSpecies.find(f => f.id === sighting.speciesId);
+  const species = findSpecies(sighting.speciesId);
   const conf = Math.round((sighting.confidence ?? 0) * 100);
   const confColor = conf >= 80 ? C.accent : conf >= 50 ? C.amber : '#ef5350';
 
@@ -349,18 +349,14 @@ function ToolCard({ title, sub, icon, iconBg, iconColor, accentColor, onPress })
 }
 
 // ── EmptyState ────────────────────────────────────────────────────────────────
-function EmptyState({ onPress }) {
+function EmptyState() {
   return (
     <View style={styles.empty}>
       <View style={styles.emptyOrb}>
         <Ionicons name="scan-outline" size={36} color={C.dim} />
       </View>
       <Text style={styles.emptyTitle}>NO CAPTURES LOGGED</Text>
-      <Text style={styles.emptyText}>Scan your first fish to begin building your field record.</Text>
-      <TouchableOpacity style={styles.emptyBtn} onPress={onPress}>
-        <Ionicons name="camera-outline" size={15} color={C.bg} style={{ marginRight: 6 }} />
-        <Text style={styles.emptyBtnText}>INITIATE SCAN</Text>
-      </TouchableOpacity>
+      <Text style={styles.emptyText}>Tap Scan Fish above to identify your first catch and start your field record.</Text>
     </View>
   );
 }
