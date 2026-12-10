@@ -538,3 +538,14 @@ export async function setSpotAlert(spot, on) {
     throw new Error(body.error ?? 'Could not change the alert.');
   }
 }
+
+/** The signed-in member's website profile (display name, username). */
+export async function getMyProfile() {
+  try {
+    const res = await apiFetch('/api/profile/me');
+    if (!res.ok) return null;
+    return (await res.json())?.profile ?? null;
+  } catch {
+    return null;
+  }
+}

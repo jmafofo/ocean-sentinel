@@ -8,7 +8,7 @@ import Constants from 'expo-constants';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { isLoggedIn, getUser, logout } from '../services/auth';
-import { deleteAccount } from '../services/api';
+import { deleteAccount, getMyProfile } from '../services/api';
 import { getSightingCount, getUniqueSpeciesCount } from '../services/database';
 import LoginScreen from './LoginScreen';
 
@@ -27,6 +27,7 @@ export default function ProfileScreen({ route, navigation }) {
   const { onLogout } = route.params ?? {};
   const [loggedIn, setLoggedIn] = useState(null);
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [catchCount, setCatchCount] = useState(null);
   const [speciesCount, setSpeciesCount] = useState(null);
 
@@ -40,6 +41,7 @@ export default function ProfileScreen({ route, navigation }) {
         getUniqueSpeciesCount(),
       ]);
       setUser(u);
+      getMyProfile().then(setProfile);
       setCatchCount(catches);
       setSpeciesCount(species);
     } else {
@@ -123,8 +125,8 @@ export default function ProfileScreen({ route, navigation }) {
     );
   }
 
-  const displayName = user?.user_metadata?.display_name ?? user?.email ?? 'Angler';
-  const username = user?.user_metadata?.username ?? displayName;
+  const displayName = profile?.display_name || user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || 'Angler';
+  const username = profile?.username || user?.user_metadata?.username || null;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -183,10 +185,17 @@ export default function ProfileScreen({ route, navigation }) {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>// SETTINGS</Text>
 
-          <TouchableOpacity style={styles.actionRow} onPress={() => Linking.openURL(`https://uaeangler.com/creators/${encodeURIComponent(username)}`)}>
+          <TouchableOpacity
+            style={styles.actionRow}
+            onPress={() => Linking.openURL(username ? `https://uaeangler.com/creators/${encodeURIComponent(username)}` : 'https://uaeangler.com/settings')}
+          >
             <Ionicons name="globe-outline" size={18} color={C.sub} />
-            <Text style={styles.actionText}>Creator Profile</Text>
-            <Text style={styles.actionUrl}>uaeangler.com/creators/{username}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.actionText}>{username ? 'Creator profile' : 'Set up your profile'}</Text>
+              <Text style={styles.actionUrl} numberOfLines={1}>
+                {username ? `uaeangler.com/creators/${username}` : 'Choose a username on uaeangler.com'}
+              </Text>
+            </View>
             <Ionicons name="open-outline" size={14} color={C.dim} />
           </TouchableOpacity>
 
@@ -306,5 +315,5 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   actionText: { color: C.text, fontSize: 14, fontWeight: '600', flex: 1 },
-  actionUrl: { color: C.dim, fontSize: 11, marginRight: 4 },
+  actionUrl: { color: C.dim, fontSize: 12, marginTop: 2 },
 });

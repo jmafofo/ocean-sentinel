@@ -4,6 +4,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MAPS_READY } from '../services/maps';
+import MapFallback from '../components/MapFallback';
 import MapView, { Marker } from 'react-native-maps';
 import BiteIndexCard from '../components/BiteIndexCard';
 import SpotAlertToggle from '../components/SpotAlertToggle';
@@ -49,7 +51,7 @@ export default function SpotDetailScreen({ route, navigation }) {
 
         {/* Map preview */}
         <View style={styles.mapWrap}>
-          <MapView
+          {!MAPS_READY ? <MapFallback style={styles.map} latitude={spot.latitude} longitude={spot.longitude} label={spot.name} /> : <MapView
             style={styles.map}
             initialRegion={{
               latitude: spot.latitude,
@@ -63,7 +65,7 @@ export default function SpotDetailScreen({ route, navigation }) {
               coordinate={{ latitude: spot.latitude, longitude: spot.longitude }}
               pinColor={C.accent}
             />
-          </MapView>
+          </MapView>}
         </View>
 
         {/* Info */}

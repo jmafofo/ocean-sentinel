@@ -4,6 +4,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MAPS_READY } from '../services/maps';
+import MapFallback from '../components/MapFallback';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
 
@@ -213,7 +215,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
 
           {/* Map */}
           <View style={styles.mapWrap}>
-            <MapView
+            {!MAPS_READY ? <MapFallback style={styles.map} latitude={target.latitude} longitude={target.longitude} label={spot?.name} /> : <MapView
               style={styles.map}
               region={{
                 latitude: location?.latitude ?? target.latitude,
@@ -236,7 +238,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
                   strokeWidth={3}
                 />
               )}
-            </MapView>
+            </MapView>}
           </View>
         </>
       )}

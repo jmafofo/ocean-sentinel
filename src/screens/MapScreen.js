@@ -5,6 +5,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { MAPS_READY } from '../services/maps';
+import MapFallback from '../components/MapFallback';
 import MapView, { Marker, Callout } from 'react-native-maps';
 
 import { getSightingsWithLocation, formatTimestamp } from '../services/database';
@@ -72,6 +74,8 @@ export default function MapScreen() {
             Identify fish with location services enabled to see your sightings here.
           </Text>
         </View>
+      ) : !MAPS_READY ? (
+        <MapFallback style={styles.map} latitude={sightings[0].latitude} longitude={sightings[0].longitude} label={sightings[0].speciesName} />
       ) : (
         <MapView
           style={styles.map}
