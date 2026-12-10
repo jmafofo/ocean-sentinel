@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
-  ActivityIndicator, KeyboardAvoidingView, Platform, Alert, ScrollView,
+  ActivityIndicator, KeyboardAvoidingView, Platform, Alert, ScrollView, Linking, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -108,7 +108,7 @@ export default function LoginScreen({ onLogin }) {
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           {/* Logo */}
           <View style={styles.logoRow}>
-            <Ionicons name="fish" size={36} color="#00d4aa" />
+            <Image source={require('../../assets/icon.png')} style={styles.logoIcon} />
             <Text style={styles.logoText}>Ocean Sentinel</Text>
           </View>
           <Text style={styles.tagline}>Fish Identification & Tracking</Text>
@@ -192,6 +192,16 @@ export default function LoginScreen({ onLogin }) {
                   <Ionicons name={showPass ? 'eye-off-outline' : 'eye-outline'} size={18} color="#4a7fa8" />
                 </TouchableOpacity>
               </View>
+
+              {mode === 'signin' && (
+                <TouchableOpacity
+                  onPress={() => Linking.openURL('https://uaeangler.com/forgot-password')}
+                  style={styles.forgotBtn}
+                  accessibilityRole="link"
+                >
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </TouchableOpacity>
+              )}
 
               {/* Main Button */}
               <TouchableOpacity
@@ -296,6 +306,9 @@ const styles = StyleSheet.create({
 
   logoRow:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 6 },
   logoText:      { color: '#e8f4fd', fontSize: 28, fontWeight: '800' },
+  logoIcon:      { width: 44, height: 44, borderRadius: 10 },
+  forgotBtn:     { alignSelf: 'flex-end', paddingVertical: 8, marginTop: -4, marginBottom: 6 },
+  forgotText:    { color: '#00d4aa', fontSize: 13, fontWeight: '600' },
   tagline:       { color: '#8ab4d4', fontSize: 13, textAlign: 'center', marginBottom: 36 },
 
   card: {
