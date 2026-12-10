@@ -46,6 +46,8 @@ const USER_KEY    = 'uae_user';
  * Production standalone builds use uaeangler.com so we never need a
  * custom scheme in the Supabase dashboard.
  */
+const APP_RETURN_URL = 'com.oceansentinel.app://auth/callback';
+
 function getOAuthRedirectUri() {
   // Expo Go must use the auth.expo.io proxy (HTTPS) because Supabase
   // rejects custom scheme redirects. makeRedirectUri() with a scheme
@@ -101,7 +103,10 @@ export async function loginWithGoogle() {
     `${SUPABASE_URL}/auth/v1/authorize?provider=google` +
     `&redirect_to=${encodeURIComponent(redirectTo)}`;
 
-  const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectTo);
+  // Supabase sends the browser to uaeangler.com/auth/callback, which hands the
+  // session to the app through its own scheme. In Expo Go the proxy returns directly.
+  const returnUrl = Constants.appOwnership === 'expo' ? redirectTo : APP_RETURN_URL;
+  const result = await WebBrowser.openAuthSessionAsync(authUrl, returnUrl);
 
   if (result.type !== 'success') {
     throw new Error(
@@ -110,6 +115,8 @@ export async function loginWithGoogle() {
   }
 
   const tokens = extractTokensFromUrl(result.url);
+  const failure = new URLSearchParams(result.url.split(/[?#]/).slice(1).join('&')).get('error_description');
+  if (!tokens.access_token && failure) throw new Error(failure.replace(/\+/g, ' '));
 
   if (!tokens.access_token) {
     throw new Error(

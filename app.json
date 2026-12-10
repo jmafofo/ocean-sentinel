@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ocean Sentinel",
     "slug": "ocean-sentinel",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "scheme": "com.oceansentinel.app",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,12 +11,12 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0a1628"
+      "backgroundColor": "#173744"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.oceansentinel.app",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "NSCameraUsageDescription": "Ocean Sentinel needs camera access to identify fish species.",
         "NSPhotoLibraryUsageDescription": "Ocean Sentinel needs photo library access to identify fish from your gallery.",
@@ -104,7 +104,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0a1628"
+        "backgroundColor": "#173744"
       },
       "package": "com.oceansentinel.app",
       "permissions": [
@@ -118,7 +118,7 @@
         "android.permission.VIBRATE",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 6,
+      "versionCode": 7,
       "gradleProperties": {
         "org.gradle.jvmargs": "-Xmx4096m -XX:MaxMetaspaceSize=512m"
       },
