@@ -3,7 +3,8 @@ import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from 'rea
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
-import AppNavigator from './src/navigation/AppNavigator';
+import AppNavigator, { navigationRef } from './src/navigation/AppNavigator';
+import { topSpots } from './src/data/topSpots';
 import LoginScreen from './src/screens/LoginScreen';
 import { isLoggedIn, logout } from './src/services/auth';
 import {
@@ -42,8 +43,11 @@ export default function App() {
     // Listen for notification taps
     const responseListener = addNotificationResponseReceivedListener(response => {
       const data = response.notification.request.content.data;
-      console.log('[Push] Tapped:', data);
-      // TODO: navigate to relevant screen based on data.link
+      // A "go fishing" alert opens its spot when the app knows it.
+      const spot = data?.type === 'go_fishing' ? topSpots.find(x => x.id === data.spot) : null;
+      if (spot && navigationRef.isReady()) {
+        navigationRef.navigate('Spots', { screen: 'SpotDetail', params: { spot } });
+      }
     });
 
     return () => {

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker } from 'react-native-maps';
 import BiteIndexCard from '../components/BiteIndexCard';
+import SpotAlertToggle from '../components/SpotAlertToggle';
 
 const C = {
   bg: '#050e1f',
@@ -79,6 +80,7 @@ export default function SpotDetailScreen({ route, navigation }) {
         </View>
 
         <BiteIndexCard latitude={spot.latitude} longitude={spot.longitude} />
+        <SpotAlertToggle spot={spot} />
 
         {/* Target species */}
         <View style={styles.infoCard}>

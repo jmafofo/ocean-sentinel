@@ -517,3 +517,24 @@ export async function fetchCharter(slug) {
   if (!res.ok) throw new Error('Failed to fetch charter');
   return res.json();
 }
+
+// ── Go fishing alerts ─────────────────────────────────────────────────────────
+
+/** Spot keys the signed-in angler follows for "go fishing" alerts. */
+export async function getSpotAlerts() {
+  const res = await apiFetch('/api/spot-alerts');
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.spots ?? []).map(s => s.spot_key);
+}
+
+/** Follow or unfollow a spot. Throws with a readable message on failure. */
+export async function setSpotAlert(spot, on) {
+  const res = on
+    ? await apiFetch('/api/spot-alerts', { method: 'POST', body: JSON.stringify({ spot_key: spot.id, name: spot.name, latitude: spot.latitude, longitude: spot.longitude }) })
+    : await apiFetch(`/api/spot-alerts?spot=${encodeURIComponent(spot.id)}`, { method: 'DELETE' });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error ?? 'Could not change the alert.');
+  }
+}
