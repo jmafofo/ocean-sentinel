@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ocean Sentinel",
     "slug": "ocean-sentinel",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "scheme": "com.oceansentinel.app",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.oceansentinel.app",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "NSCameraUsageDescription": "Ocean Sentinel needs camera access to identify fish species.",
         "NSPhotoLibraryUsageDescription": "Ocean Sentinel needs photo library access to identify fish from your gallery.",
@@ -118,7 +118,7 @@
         "android.permission.VIBRATE",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 8,
+      "versionCode": 9,
       "gradleProperties": {
         "org.gradle.jvmargs": "-Xmx4096m -XX:MaxMetaspaceSize=512m"
       },

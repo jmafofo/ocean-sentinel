@@ -1,4 +1,5 @@
 import { shrinkPhoto } from '../services/photo';
+import { PREMIUM_MESSAGE, showPremiumNeeded } from '../services/premium';
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
@@ -104,7 +105,8 @@ export default function PollutionScreen({ navigation }) {
       setResults(pollutionResults);
 
     } catch (error) {
-      Alert.alert('Analysis Error', 'Failed to analyze the image. Please try again.');
+      if (error?.message === PREMIUM_MESSAGE) showPremiumNeeded();
+      else Alert.alert('Analysis Error', error?.message || 'Failed to analyze the image. Please try again.');
       console.error('Analysis error:', error);
     } finally {
       setAnalyzing(false);
