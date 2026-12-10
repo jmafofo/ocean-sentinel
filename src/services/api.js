@@ -170,9 +170,10 @@ export async function identifyFish(imageUri, location = null) {
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
     if (res.status === 402) {
-      const limitErr = new Error('DAILY_LIMIT');
-      limitErr.limit = errBody.limit ?? 5;
-      throw limitErr;
+      // AI features are for Ocean Sentinel Premium members. Premium is paid on
+      // uaeangler.com and read from the account on every request, so it
+      // switches on here as soon as payment is received.
+      throw new Error('PREMIUM_REQUIRED');
     }
     const msg = errBody.error ?? `Identification failed (HTTP ${res.status})`;
     throw new Error(msg);

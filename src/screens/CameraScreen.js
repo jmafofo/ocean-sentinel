@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { identifyFish } from '../services/fishIdentifier';
+import { showPremiumNeeded } from '../services/premium';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const VIEWFINDER_SIZE = SCREEN_W * 0.75;
@@ -133,12 +134,8 @@ export default function CameraScreen({ navigation }) {
       setCapturedUri(null);
     } catch (err) {
       const msg = err.message ?? '';
-      if (msg === 'DAILY_LIMIT') {
-        // No purchase link here: the UAE App Store does not allow sending people to buy outside the app.
-        Alert.alert(
-          'Daily limit reached',
-          `You have used today's ${err.limit} free identifications. You can identify more fish tomorrow.`,
-        );
+      if (msg === 'PREMIUM_REQUIRED') {
+        showPremiumNeeded();
         return;
       }
       let userMessage;

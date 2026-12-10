@@ -9,6 +9,7 @@
  *   oil_sheen · turbidity · algae_bloom · plastic_debris · chemical_stain
  */
 
+import { PREMIUM_MESSAGE } from './premium';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { API_BASE } from '../config';
 import { getToken } from './auth';
@@ -116,6 +117,7 @@ export async function analyzePollution(imageUri) {
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
+    if (res.status === 402) throw new Error(PREMIUM_MESSAGE);
     throw new Error(errBody.error ?? `Pollution analysis failed (HTTP ${res.status})`);
   }
 
