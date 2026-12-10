@@ -3,7 +3,8 @@
  * Free for everyone: it uses tide, moon, sun and weather data, no AI.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Share } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { API_BASE } from '../config';
 
 const C = { card: '#0d1f3c', border: '#12305a', accent: '#00d4aa', text: '#ddeeff', sub: '#6a9fc0', dim: '#2a4a6a' };
@@ -16,7 +17,17 @@ function dayName(date, i) {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate();
 }
 
-export default function BiteIndexCard({ latitude, longitude }) {
+/** WhatsApp-ready message: the best day this week, a map pin, and where to get the app. */
+function shareBestDay(days, name, latitude, longitude) {
+  const i = days.reduce((b, d, k) => (d.score > days[b].score ? k : b), 0);
+  const d = days[i], w = d.best[0];
+  const message = `Best day to fish at ${name || 'this spot'} this week: ${dayName(d.date, i)}${w ? `, ${w.start}–${w.end}` : ''} (biting index ${d.score}, ${d.label.toLowerCase()}).\n`
+    + `Map: https://maps.google.com/?q=${latitude},${longitude}\n`
+    + `From Ocean Sentinel by UAEAngler: https://uaeangler.com/ocean-sentinel`;
+  Share.share({ message }).catch(() => {});
+}
+
+export default function BiteIndexCard({ latitude, longitude, name }) {
   const [days, setDays] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -46,12 +57,20 @@ export default function BiteIndexCard({ latitude, longitude }) {
           </View>
         </View>
       ))}
+      {days && days.length > 0 && (
+        <TouchableOpacity style={s.share} onPress={() => shareBestDay(days, name, latitude, longitude)} activeOpacity={0.85}>
+          <Ionicons name="logo-whatsapp" size={16} color={C.accent} />
+          <Text style={s.shareText}>Tell your fishing group</Text>
+        </TouchableOpacity>
+      )}
       <Text style={s.note}>From tide, moon, dawn and dusk, and pressure, cut for wind and waves. A guide, not a promise.</Text>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  share: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: C.accent },
+  shareText: { color: C.accent, fontSize: 13, fontWeight: '700' },
   card: { backgroundColor: C.card, borderRadius: 14, marginHorizontal: 16, marginTop: 12, padding: 16, borderWidth: 1, borderColor: C.border },
   title: { color: C.accent, fontSize: 10, fontWeight: '700', letterSpacing: 2, marginBottom: 10 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: C.border },

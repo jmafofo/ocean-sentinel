@@ -81,7 +81,7 @@ export default function SpotDetailScreen({ route, navigation }) {
           </View>
         </View>
 
-        <BiteIndexCard latitude={spot.latitude} longitude={spot.longitude} />
+        <BiteIndexCard latitude={spot.latitude} longitude={spot.longitude} name={spot.name} />
         <SpotAlertToggle spot={spot} />
 
         {/* Target species */}

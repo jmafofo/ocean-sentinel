@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, Image, ScrollView, TouchableOpacity,
-  StyleSheet, Animated, Alert, ActivityIndicator,
+  StyleSheet, Animated, Alert, ActivityIndicator, Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -232,6 +232,21 @@ export default function IdentificationScreen({ route, navigation }) {
             <Ionicons name="chevron-forward" size={16} color="#2a4a6a" />
           </TouchableOpacity>
 
+          <TouchableOpacity
+            style={styles.shareBtn}
+            onPress={() => {
+              const sp = topResult.species;
+              const page = sp.slug ? `https://uaeangler.com/species/${sp.slug}` : 'https://uaeangler.com/species';
+              Share.share({
+                message: `Just caught a ${sp.name}${sp.localName ? ` (${sp.localName})` : ''}, identified by Ocean Sentinel.\nAbout this fish: ${page}\nGet the app: https://uaeangler.com/ocean-sentinel`,
+              }).catch(() => {});
+            }}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="logo-whatsapp" size={18} color="#00d4aa" />
+            <Text style={styles.shareText}>Share your catch</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.newScanBtn} onPress={() => navigation.goBack()}>
             <Ionicons name="camera-outline" size={18} color="#e8f4fd" />
             <Text style={styles.newScanText}>Scan Another Fish</Text>
@@ -301,7 +316,9 @@ const styles = StyleSheet.create({
   topMatchLabel: { color: '#8ab4d4', fontSize: 10, fontWeight: '700', letterSpacing: 1, marginBottom: 4 },
   topMatchName: { color: '#e8f4fd', fontSize: 22, fontWeight: '800' },
   topMatchSci: { color: '#8ab4d4', fontSize: 13, fontStyle: 'italic', marginTop: 3 },
-  topMatchLocal: { color: '#00d4aa', fontSize: 12, fontWeight: '600', marginTop: 4 },
+  topMatchLocal: { color: '#00d4aa', fontSize: 12, fontWeight: '600', marginTop: 4, alignSelf: 'flex-start', textAlign: 'left' },
+  shareBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, marginTop: 12, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: '#00d4aa' },
+  shareText: { color: '#00d4aa', fontSize: 15, fontWeight: '700' },
   topMatchConfBlock: { alignItems: 'flex-end', minWidth: 64 },
   topMatchPct: { fontSize: 36, fontWeight: '800', lineHeight: 40 },
   topMatchConfLabel: { color: '#8ab4d4', fontSize: 11 },

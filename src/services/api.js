@@ -234,6 +234,7 @@ export async function identifyFish(imageUri, location = null) {
 function normaliseSpecies(s) {
   return {
     id:                 s.id ?? s.slug,
+    slug:               s.slug ?? null,
     name:               s.name,
     scientificName:     s.scientificName,
     localName:          s.localName ?? '',
