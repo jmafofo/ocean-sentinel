@@ -5,6 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { isLoggedIn, getUser, logout } from '../services/auth';
@@ -214,7 +215,7 @@ export default function ProfileScreen({ route, navigation }) {
 
         <View style={{ height: 40 }} />
         <Text style={{ color: '#4a7fa8', fontSize: 11, textAlign: 'center', marginVertical: 18 }}>
-          Ocean Sentinel {Constants.expoConfig?.version ?? ''}
+          Ocean Sentinel {Constants.expoConfig?.version ?? ''}{Updates.updateId && !Updates.isEmbeddedLaunch ? ` · update ${Updates.updateId.slice(0, 8)}` : ''}
         </Text>
       </ScrollView>
     </SafeAreaView>

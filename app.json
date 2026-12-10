@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ocean Sentinel",
     "slug": "ocean-sentinel",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "scheme": "com.oceansentinel.app",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -118,7 +118,7 @@
         "android.permission.VIBRATE",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "versionCode": 10,
+      "versionCode": 11,
       "gradleProperties": {
         "org.gradle.jvmargs": "-Xmx4096m -XX:MaxMetaspaceSize=512m"
       },
@@ -169,9 +169,8 @@
     ],
     "updates": {
       "url": "https://u.expo.dev/5e87df30-69c5-47d9-810e-f694f8008198",
-      "enabled": true,
-      "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     },
     "runtimeVersion": {
       "policy": "appVersion"
