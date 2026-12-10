@@ -24,7 +24,8 @@
       },
       "android": {
         "buildType": "app-bundle"
-      }
+      },
+      "environment": "preview"
     },
     "apk": {
       "distribution": "internal",
@@ -36,7 +37,7 @@
   "submit": {
     "production": {
       "ios": {
-        "appleId": "josephmafofo@gmail.com"
+        "appleId": "jmafofo@gmail.com"
       }
     }
   }
