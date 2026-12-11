@@ -15,13 +15,14 @@ import AdBanner from '../components/AdBanner';
 import { t, dirIcon } from '../i18n';
 
 export default function IdentificationScreen({ route, navigation }) {
-  const { results, imageUri } = route.params ?? {};
+  const { results, imageUri, location: capturedAt } = route.params ?? {};
   const topResult = results?.[0];
+  const discovery = topResult?.discovery ?? null;
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [selectedTab, setSelectedTab] = useState('results');
-  const [location, setLocation] = useState(null);
+  const [location, setLocation] = useState(capturedAt ?? null);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -32,6 +33,7 @@ export default function IdentificationScreen({ route, navigation }) {
       Animated.timing(slideAnim, { toValue: 0, duration: 400, useNativeDriver: true }),
     ]).start();
 
+    if (capturedAt) return; // the camera already recorded where the photo was taken
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
@@ -107,6 +109,25 @@ export default function IdentificationScreen({ route, navigation }) {
               <Text style={styles.dirtBannerText}>
                 {t('identify.low_confidence')}
               </Text>
+            </View>
+          )}
+
+          {/* ── Discovery: not in the UAE database ─────── */}
+          {discovery && (
+            <View style={[styles.discoveryBanner, discovery.kind === 'possible_invasive' && styles.invasiveBanner]}>
+              <Ionicons
+                name={discovery.kind === 'possible_invasive' ? 'alert-circle-outline' : 'sparkles-outline'}
+                size={16}
+                color={discovery.kind === 'possible_invasive' ? '#ffb74d' : '#00d4aa'}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.discoveryTitle, discovery.kind === 'possible_invasive' && { color: '#ffb74d' }]}>
+                  {discovery.kind === 'possible_invasive' ? t('identify.discovery_invasive_title') : t('identify.discovery_new_title')}
+                </Text>
+                <Text style={styles.discoveryText}>
+                  {discovery.kind === 'possible_invasive' ? t('identify.discovery_invasive_text') : t('identify.discovery_new_text')}
+                </Text>
+              </View>
             </View>
           )}
 
@@ -301,6 +322,21 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   dirtBannerText: { color: '#ffb74d', fontSize: 12, flex: 1, lineHeight: 17 },
+
+  discoveryBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#00201a',
+    borderWidth: 1,
+    borderColor: '#00d4aa44',
+    borderRadius: 10,
+    padding: 12,
+    gap: 8,
+    marginBottom: 12,
+  },
+  invasiveBanner: { backgroundColor: '#1a1200', borderColor: '#ffb74d44' },
+  discoveryTitle: { color: '#00d4aa', fontSize: 13, fontWeight: '700', marginBottom: 2, textAlign: 'auto' },
+  discoveryText: { color: '#b8c7d9', fontSize: 12, lineHeight: 17, textAlign: 'auto' },
 
   topMatchCard: {
     flexDirection: 'row',

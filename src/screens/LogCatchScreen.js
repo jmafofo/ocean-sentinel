@@ -20,7 +20,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { isLoggedIn, getUser } from '../services/auth';
-import { submitCatch } from '../services/api';
+import { submitCatch, uploadCatchPhoto } from '../services/api';
 import { t, dirIcon } from '../i18n';
 
 // ── Palette (matches HUD theme) ───────────────────────────────────────────────
@@ -134,6 +134,11 @@ export default function LogCatchScreen({ route, navigation }) {
 
     setSubmitting(true);
     try {
+      // The photo goes up first; if that fails the catch is still saved without it.
+      let photoUrl;
+      if (imageUri) {
+        try { photoUrl = await uploadCatchPhoto(imageUri); } catch (e) { console.warn('[LogCatch] photo upload failed:', e?.message); }
+      }
       await submitCatch({
         species:          topResult.species.name,
         scientific_name:  topResult.species.scientificName,
@@ -147,6 +152,8 @@ export default function LogCatchScreen({ route, navigation }) {
         video_url:        videoUrl || undefined,
         notes:            notes || undefined,
         is_public:        isPublic,
+        photo_url:        photoUrl,
+        identify_id:      topResult.identifyId ?? undefined,
         identification_status: 'identified',
         source:           'ocean_sentinel',
       });
@@ -249,6 +256,7 @@ export default function LogCatchScreen({ route, navigation }) {
               </Text>
             </View>
           )}
+          {location && <Text style={styles.gpsNote}>{t('logCatch.location_note')}</Text>}
 
           {/* ── Not logged in banner ────────────────────────────── */}
           {!loggedIn && (
@@ -465,6 +473,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     paddingHorizontal: 4,
   },
+  gpsNote: { color: C.sub, fontSize: 11, lineHeight: 16, marginTop: -10, marginBottom: 16, paddingHorizontal: 4, textAlign: 'auto' },
   gpsText: { color: C.sub, fontSize: 11, fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace' },
 
   authBanner: {

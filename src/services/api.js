@@ -28,6 +28,8 @@ async function apiFetch(path, options = {}, retry = true) {
     'X-App-Language': getLanguage(),
     ...options.headers,
   };
+  // A header set to undefined is dropped (multipart uploads let fetch set the boundary).
+  for (const k of Object.keys(headers)) if (headers[k] === undefined) delete headers[k];
 
   let res;
   try {
@@ -183,7 +185,19 @@ export async function identifyFish(imageUri, location = null) {
   }
 
   const data = await res.json();
+  const results = mapIdentifyResults(data);
+  // The identify id lets the catch be logged with the server's audited species;
+  // discovery flags a fish not in the UAE database (new record or possibly invasive).
+  const extra = { identifyId: data.identify_id ?? null, discovery: normaliseDiscovery(data.discovery) };
+  return results.map(r => ({ ...r, ...extra }));
+}
 
+function normaliseDiscovery(d) {
+  if (!d || (d.kind !== 'new_to_database' && d.kind !== 'possible_invasive')) return null;
+  return { kind: d.kind, reportId: d.report_id ?? null, species: d.species ?? null, scientificName: d.scientific_name ?? null };
+}
+
+function mapIdentifyResults(data) {
   // Prefer server-provided confidence_pct; fall back to string→number mapping
   const CONFIDENCE_MAP = { high: 0.85, medium: 0.60, low: 0.25 };
 
@@ -251,6 +265,67 @@ function normaliseSpecies(s) {
     coast:              s.coast,
     regions:            s.regions ?? [],
   };
+}
+
+// ── Photo uploads ─────────────────────────────────────────────────────────────
+
+/** Shrink to 1600 px JPEG (drops EXIF) and build a multipart body. */
+async function photoForm(uri, fields = {}) {
+  const small = await ImageManipulator.manipulateAsync(uri, [{ resize: { width: 1600 } }], {
+    compress: 0.85, format: ImageManipulator.SaveFormat.JPEG,
+  });
+  const form = new FormData();
+  form.append('file', { uri: small.uri, name: 'photo.jpg', type: 'image/jpeg' });
+  for (const [k, v] of Object.entries(fields)) if (v != null && v !== '') form.append(k, String(v));
+  return form;
+}
+
+/**
+ * multipart request through apiFetch: drop the JSON content type so fetch sets
+ * the multipart boundary itself.
+ */
+async function postForm(path, form) {
+  return apiFetch(path, { method: 'POST', body: form, headers: { 'Content-Type': undefined } });
+}
+
+/** Upload a catch photo; returns its public URL. */
+export async function uploadCatchPhoto(uri) {
+  const res = await postForm('/api/uploads/catch-photo', await photoForm(uri));
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error ?? t('errors.photo_upload'));
+  }
+  const data = await res.json();
+  return data.url;
+}
+
+/** Send a photo of a fishing spot for review. */
+export async function uploadSpotPhoto({ uri, spot, caption, location }) {
+  const form = await photoForm(uri, {
+    spot_key: spot.id,
+    spot_name: spot.name,
+    latitude: location?.latitude,
+    longitude: location?.longitude,
+    caption: caption?.trim() || undefined,
+  });
+  const res = await postForm('/api/spot-photos', form);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error ?? t('errors.photo_upload'));
+  }
+  return res.json();
+}
+
+/** Approved community photos of a spot. */
+export async function fetchSpotPhotos(spotKey) {
+  try {
+    const res = await apiFetch(`/api/spot-photos?spot_key=${encodeURIComponent(spotKey)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data.photos) ? data.photos : [];
+  } catch {
+    return [];
+  }
 }
 
 // ── Catches ───────────────────────────────────────────────────────────────────

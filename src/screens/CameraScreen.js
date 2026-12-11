@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { shrinkPhoto } from '../services/photo';
 import { Ionicons } from '@expo/vector-icons';
@@ -135,8 +136,19 @@ export default function CameraScreen({ navigation }) {
     if (!capturedUri) return;
     setIdentifying(true);
     try {
-      const results = await identifyFish(capturedUri);
-      navigation.navigate('Identification', { results, imageUri: capturedUri });
+      // Where the fish was caught helps the ID (coast, habitat) and maps UAE fishing.
+      // Only used when location access was already granted; never prompts here.
+      let location = null;
+      try {
+        const perm = await Location.getForegroundPermissionsAsync();
+        if (perm.status === 'granted') {
+          const pos = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 })
+            ?? await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+          if (pos?.coords) location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+        }
+      } catch {}
+      const results = await identifyFish(capturedUri, location);
+      navigation.navigate('Identification', { results, imageUri: capturedUri, location });
       setCapturedUri(null);
     } catch (err) {
       const msg = err.message ?? '';

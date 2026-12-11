@@ -9,6 +9,7 @@ import MapFallback from '../components/MapFallback';
 import MapView, { Marker } from 'react-native-maps';
 import BiteIndexCard from '../components/BiteIndexCard';
 import SpotAlertToggle from '../components/SpotAlertToggle';
+import SpotPhotos from '../components/SpotPhotos';
 import { t, dirIcon } from '../i18n';
 
 const C = {
@@ -84,6 +85,7 @@ export default function SpotDetailScreen({ route, navigation }) {
 
         <BiteIndexCard latitude={spot.latitude} longitude={spot.longitude} name={spot.name} />
         <SpotAlertToggle spot={spot} />
+        <SpotPhotos spot={spot} />
 
         {/* Target species */}
         <View style={styles.infoCard}>
