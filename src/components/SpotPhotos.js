@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import * as Location from 'expo-location';
 import { isLoggedIn } from '../services/auth';
 import { fetchSpotPhotos, uploadSpotPhoto } from '../services/api';
 import { t } from '../i18n';
@@ -61,16 +60,7 @@ export default function SpotPhotos({ spot }) {
     if (!picked) return;
     setSending(true);
     try {
-      // Where the photo was taken, only if location access was already given.
-      let location = null;
-      try {
-        const perm = await Location.getForegroundPermissionsAsync();
-        if (perm.status === 'granted') {
-          const pos = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 });
-          if (pos?.coords) location = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-        }
-      } catch {}
-      await uploadSpotPhoto({ uri: picked, spot, caption, location });
+      await uploadSpotPhoto({ uri: picked, spot, caption });
       setPicked(null);
       Alert.alert(t('spotPhotos.thanks_title'), t('spotPhotos.thanks_text'));
     } catch (e) {

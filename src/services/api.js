@@ -300,12 +300,13 @@ export async function uploadCatchPhoto(uri) {
 }
 
 /** Send a photo of a fishing spot for review. */
-export async function uploadSpotPhoto({ uri, spot, caption, location }) {
+export async function uploadSpotPhoto({ uri, spot, caption }) {
+  // The spot's own position: the server files the photo under the website spot nearest to it.
   const form = await photoForm(uri, {
     spot_key: spot.id,
     spot_name: spot.name,
-    latitude: location?.latitude,
-    longitude: location?.longitude,
+    latitude: spot.latitude,
+    longitude: spot.longitude,
     caption: caption?.trim() || undefined,
   });
   const res = await postForm('/api/spot-photos', form);
