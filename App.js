@@ -3,6 +3,7 @@ import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from 'rea
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import { installCrashReporter, reportLastCrash, setScreenSource } from './src/services/crashReport';
 import { loadLanguage, setLanguage } from './src/i18n';
 import { LanguageContext } from './src/i18n/LanguageContext';
 import AppNavigator, { navigationRef } from './src/navigation/AppNavigator';
@@ -15,6 +16,11 @@ import {
   addNotificationResponseReceivedListener,
   unregisterPushNotificationsAsync,
 } from './src/services/pushNotifications';
+
+
+// Record an error that closes the app, with the screen that was open.
+installCrashReporter();
+setScreenSource(() => (navigationRef.isReady() ? navigationRef.getCurrentRoute()?.name : undefined));
 
 export default function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -29,6 +35,8 @@ export default function App() {
   // Check auth on launch + register for push notifications
   useEffect(() => {
     let mounted = true;
+    // If the app closed on an error last time, send it and show it once.
+    setTimeout(() => { reportLastCrash().catch(() => {}); }, 2500);
     (async () => {
       try { await loadLanguage(); } catch {}
       try {

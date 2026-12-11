@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { t } from '../i18n';
+import { recordCaught } from '../services/crashReport';
 
 /**
  * Catches unhandled JS errors in the component tree and shows a recovery UI
@@ -19,6 +20,7 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary] Unhandled error:', error, info.componentStack);
+    recordCaught({ message: error?.message ?? String(error), stack: `${error?.stack ?? ''}\n${info?.componentStack ?? ''}` });
   }
 
   handleReset = () => {
