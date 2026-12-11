@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { isLoggedIn } from '../services/auth';
 import { getSpotAlerts, setSpotAlert } from '../services/api';
 import { registerForPushNotificationsAsync } from '../services/pushNotifications';
+import { t } from '../i18n';
 
 export default function SpotAlertToggle({ spot }) {
   const [on, setOn] = useState(false);
@@ -26,15 +27,15 @@ export default function SpotAlertToggle({ spot }) {
   }, [spot.id]);
 
   const toggle = async () => {
-    if (!signedIn) { Alert.alert('Sign in first', 'Sign in from the Profile tab to get fishing alerts.'); return; }
+    if (!signedIn) { Alert.alert(t('alerts.sign_in_first'), t('alerts.sign_in_text')); return; }
     setBusy(true);
     try {
       if (!on) await registerForPushNotificationsAsync().catch(() => null);
       await setSpotAlert(spot, !on);
       setOn(!on);
-      if (!on) Alert.alert('Alerts on', `We’ll tell you the evening before a strong biting day at ${spot.name}.`);
+      if (!on) Alert.alert(t('alerts.on_title'), t('alerts.on_text', { spot: spot.name }));
     } catch (e) {
-      Alert.alert('Alert not changed', e.message);
+      Alert.alert(t('alerts.not_changed'), e.message);
     } finally {
       setBusy(false);
     }
@@ -45,7 +46,7 @@ export default function SpotAlertToggle({ spot }) {
       <TouchableOpacity style={[s.btn, on && s.btnOn]} onPress={toggle} disabled={busy} activeOpacity={0.85}
         accessibilityRole="switch" accessibilityState={{ checked: on }}>
         <Ionicons name={on ? 'notifications' : 'notifications-outline'} size={18} color={on ? '#050e1f' : '#00d4aa'} style={{ marginRight: 8 }} />
-        <Text style={[s.text, on && s.textOn]}>{on ? 'ALERTS ON FOR THIS SPOT' : 'ALERT ME BEFORE A GOOD DAY'}</Text>
+        <Text style={[s.text, on && s.textOn]}>{on ? t('alerts.on_label') : t('alerts.off_label')}</Text>
       </TouchableOpacity>
     </View>
   );

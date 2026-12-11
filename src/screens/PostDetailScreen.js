@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { t, dirIcon } from '../i18n';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image, ScrollView,
   TextInput, ActivityIndicator, KeyboardAvoidingView, Platform, Alert,
@@ -28,10 +29,10 @@ function formatTimeAgo(isoString) {
   const date = new Date(isoString);
   const now = new Date();
   const diff = Math.floor((now - date) / 1000);
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d`;
+  if (diff < 60) return t('time.just_now');
+  if (diff < 3600) return t('time.minutes', { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t('time.hours', { n: Math.floor(diff / 3600) });
+  if (diff < 604800) return t('time.days', { n: Math.floor(diff / 86400) });
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
@@ -53,27 +54,27 @@ function Avatar({ uri, name, size = 36 }) {
 }
 
 const REPORT_REASONS = [
-  { text: 'Spam', category: 'spam' },
-  { text: 'Abusive or offensive', category: 'abuse' },
-  { text: 'False information', category: 'misinformation' },
-  { text: 'Something else', category: 'other' },
+  { key: 'report.reason_spam', category: 'spam' },
+  { key: 'report.reason_abuse', category: 'abuse' },
+  { key: 'report.reason_false', category: 'misinformation' },
+  { key: 'report.reason_other', category: 'other' },
 ];
 
 /** Ask why, then send the report. Apple guideline 1.2. */
 function askReport(targetType, targetId) {
-  Alert.alert('Report', 'Why are you reporting this? UAEAngler reviews every report.', [
+  Alert.alert(t('report.title'), t('report.why'), [
     ...REPORT_REASONS.map(r => ({
-      text: r.text,
+      text: t(r.key),
       onPress: async () => {
         try {
           const res = await reportContent(targetType, targetId, r.category);
-          Alert.alert('Thank you', res.already ? 'You have already reported this.' : 'We will review it. Content reported by several members is hidden straight away.');
+          Alert.alert(t('report.thanks_title'), res.already ? t('report.already') : t('report.will_review'));
         } catch (err) {
-          Alert.alert('Report not sent', err.message);
+          Alert.alert(t('report.not_sent'), err.message);
         }
       },
     })),
-    { text: 'Cancel', style: 'cancel' },
+    { text: t('common.cancel'), style: 'cancel' },
   ]);
 }
 
@@ -138,29 +139,29 @@ export default function PostDetailScreen({ route, navigation }) {
   const media = post?.media ?? [];
   const images = media.filter(m => m.media_type === 'image');
 
-  const name = (p) => p?.display_name ?? p?.username ?? 'this member';
+  const name = (p) => p?.display_name ?? p?.username ?? t('block.this_member');
   const askBlock = (userId, who, after) => {
     if (!userId) return;
-    Alert.alert(`Block ${who}?`, 'You will no longer see their posts or comments. They are not told.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('block.confirm_title', { name: who }), t('block.confirm_body'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Block', style: 'destructive',
+        text: t('block.block'), style: 'destructive',
         onPress: async () => {
           try { await blockUser(userId); setBlocked(b => [...b, userId]); after?.(); }
-          catch (err) { Alert.alert('Could not block', err.message); }
+          catch (err) { Alert.alert(t('block.failed'), err.message); }
         },
       },
     ]);
   };
-  const postMenu = () => Alert.alert('Post', undefined, [
-    { text: 'Report post', onPress: () => askReport('post', post.id) },
-    ...(post?.user_id ? [{ text: `Block ${name(post.profile)}`, style: 'destructive', onPress: () => askBlock(post.user_id, name(post.profile), () => navigation.goBack()) }] : []),
-    { text: 'Cancel', style: 'cancel' },
+  const postMenu = () => Alert.alert(t('post.menu_title'), undefined, [
+    { text: t('post.report_post'), onPress: () => askReport('post', post.id) },
+    ...(post?.user_id ? [{ text: t('block.named', { name: name(post.profile) }), style: 'destructive', onPress: () => askBlock(post.user_id, name(post.profile), () => navigation.goBack()) }] : []),
+    { text: t('common.cancel'), style: 'cancel' },
   ]);
-  const commentMenu = (c) => Alert.alert('Comment', undefined, [
-    { text: 'Report comment', onPress: () => askReport('post_comment', c.id) },
-    ...(c.user_id ? [{ text: `Block ${name(c.profiles)}`, style: 'destructive', onPress: () => askBlock(c.user_id, name(c.profiles)) }] : []),
-    { text: 'Cancel', style: 'cancel' },
+  const commentMenu = (c) => Alert.alert(t('post.comment_menu_title'), undefined, [
+    { text: t('post.report_comment'), onPress: () => askReport('post_comment', c.id) },
+    ...(c.user_id ? [{ text: t('block.named', { name: name(c.profiles) }), style: 'destructive', onPress: () => askBlock(c.user_id, name(c.profiles)) }] : []),
+    { text: t('common.cancel'), style: 'cancel' },
   ]);
 
   return (
@@ -172,10 +173,10 @@ export default function PostDetailScreen({ route, navigation }) {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={20} color={C.text} />
+            <Ionicons name={dirIcon('arrow-back')} size={20} color={C.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>POST</Text>
-          <TouchableOpacity onPress={postMenu} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Report or block">
+          <Text style={styles.headerTitle}>{t('post.header')}</Text>
+          <TouchableOpacity onPress={postMenu} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('post.report_or_block')}>
             <Ionicons name="ellipsis-horizontal" size={20} color={C.text} />
           </TouchableOpacity>
         </View>
@@ -190,7 +191,7 @@ export default function PostDetailScreen({ route, navigation }) {
             />
             <View style={{ marginLeft: 12, flex: 1 }}>
               <Text style={styles.authorName}>
-                {post?.profile?.display_name ?? post?.profile?.username ?? 'Angler'}
+                {post?.profile?.display_name ?? post?.profile?.username ?? t('common.angler')}
               </Text>
               <Text style={styles.authorTime}>{formatTimeAgo(post?.created_at)}</Text>
             </View>
@@ -227,17 +228,17 @@ export default function PostDetailScreen({ route, navigation }) {
 
           {/* Comments */}
           <View style={styles.commentsSection}>
-            <Text style={styles.commentsTitle}>// COMMENTS</Text>
+            <Text style={styles.commentsTitle}>{t('post.comments_title')}</Text>
             {loadingComments ? (
               <ActivityIndicator color={C.accent} style={{ marginVertical: 20 }} />
             ) : comments.length === 0 ? (
-              <Text style={styles.noComments}>No comments yet. Be the first to comment.</Text>
+              <Text style={styles.noComments}>{t('post.no_comments')}</Text>
             ) : (
               comments.filter(c => !blocked.includes(c.user_id)).map(c => (
-                <TouchableOpacity key={c.id} style={styles.commentRow} onLongPress={() => commentMenu(c)} activeOpacity={0.8} accessibilityHint="Long press to report or block">
+                <TouchableOpacity key={c.id} style={styles.commentRow} onLongPress={() => commentMenu(c)} activeOpacity={0.8} accessibilityHint={t('post.long_press_hint')}>
                   <Avatar uri={c.profiles?.avatar_url} name={c.profiles?.display_name ?? c.profiles?.username} size={28} />
                   <View style={styles.commentBubble}>
-                    <Text style={styles.commentAuthor}>{c.profiles?.display_name ?? c.profiles?.username ?? 'Angler'}</Text>
+                    <Text style={styles.commentAuthor}>{c.profiles?.display_name ?? c.profiles?.username ?? t('common.angler')}</Text>
                     <Text style={styles.commentBody}>{c.body}</Text>
                     <Text style={styles.commentTime}>{formatTimeAgo(c.created_at)}</Text>
                   </View>
@@ -252,7 +253,7 @@ export default function PostDetailScreen({ route, navigation }) {
         <View style={styles.inputBar}>
           <TextInput
             style={styles.input}
-            placeholder="Add a comment..."
+            placeholder={t('post.add_comment')}
             placeholderTextColor={C.dim}
             value={commentText}
             onChangeText={setCommentText}

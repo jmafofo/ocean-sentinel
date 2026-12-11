@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { openInMaps, directionsTo } from '../services/maps';
+import { t } from '../i18n';
 
 /** Shown in place of the built-in map when it is not available on this phone. */
 export default function MapFallback({ latitude, longitude, label, style }) {
@@ -12,11 +13,11 @@ export default function MapFallback({ latitude, longitude, label, style }) {
       <View style={styles.row}>
         <TouchableOpacity style={styles.btn} onPress={() => openInMaps(latitude, longitude, label)} accessibilityRole="button">
           <Ionicons name="location-outline" size={16} color="#0a1628" />
-          <Text style={styles.btnText}>Show on map</Text>
+          <Text style={styles.btnText}>{t('map.show_on_map')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.btn, styles.btnAlt]} onPress={() => directionsTo(latitude, longitude)} accessibilityRole="button">
           <Ionicons name="navigate-outline" size={16} color="#00d4aa" />
-          <Text style={[styles.btnText, styles.btnAltText]}>Directions</Text>
+          <Text style={[styles.btnText, styles.btnAltText]}>{t('map.directions')}</Text>
         </TouchableOpacity>
       </View>
     </View>

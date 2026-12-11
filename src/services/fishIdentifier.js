@@ -8,6 +8,7 @@
  */
 
 import { identifyFish as apiIdentifyFish } from './api';
+import { t } from '../i18n';
 
 export async function initTensorFlow() {
   // No-op: replaced by cloud API, no local model to initialise
@@ -33,11 +34,11 @@ export async function identifyFish(imageUri, location = null) {
 }
 
 export function getConfidenceLabel(confidence) {
-  if (confidence >= 0.80) return 'Very High';
-  if (confidence >= 0.60) return 'High';
-  if (confidence >= 0.40) return 'Moderate';
-  if (confidence >= 0.20) return 'Low';
-  return 'Very Low';
+  if (confidence >= 0.80) return t('confidence.very_high');
+  if (confidence >= 0.60) return t('confidence.high');
+  if (confidence >= 0.40) return t('confidence.moderate');
+  if (confidence >= 0.20) return t('confidence.low');
+  return t('confidence.very_low');
 }
 
 export function getConfidenceColor(confidence) {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { t } from '../i18n';
 
 /**
  * Catches unhandled JS errors in the component tree and shows a recovery UI
@@ -30,12 +31,12 @@ export default class ErrorBoundary extends React.Component {
     return (
       <View style={styles.container}>
         <Ionicons name="warning-outline" size={64} color="#ff8a65" />
-        <Text style={styles.title}>Something went wrong</Text>
+        <Text style={styles.title}>{t('error.title')}</Text>
         <Text style={styles.message}>
-          {this.state.error?.message ?? 'An unexpected error occurred.'}
+          {this.state.error?.message ?? t('error.unexpected')}
         </Text>
         <TouchableOpacity style={styles.button} onPress={this.handleReset}>
-          <Text style={styles.buttonText}>Try Again</Text>
+          <Text style={styles.buttonText}>{t('error.try_again')}</Text>
         </TouchableOpacity>
       </View>
     );

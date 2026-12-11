@@ -12,6 +12,7 @@ import ConfidenceBar from '../components/ConfidenceBar';
 import { getConfidenceColor } from '../services/fishIdentifier';
 import { saveSighting } from '../services/database';
 import AdBanner from '../components/AdBanner';
+import { t, dirIcon } from '../i18n';
 
 export default function IdentificationScreen({ route, navigation }) {
   const { results, imageUri } = route.params ?? {};
@@ -56,7 +57,7 @@ export default function IdentificationScreen({ route, navigation }) {
       });
       setSaved(true);
     } catch (err) {
-      Alert.alert('Save Failed', err.message);
+      Alert.alert(t('identify.save_failed'), err.message);
     } finally {
       setSaving(false);
     }
@@ -67,10 +68,10 @@ export default function IdentificationScreen({ route, navigation }) {
       <SafeAreaView style={styles.safe}>
         <View style={styles.errorView}>
           <Ionicons name="alert-circle-outline" size={60} color="#ff8a65" />
-          <Text style={styles.errorTitle}>No Results</Text>
-          <Text style={styles.errorText}>Could not process the image. Please try again.</Text>
+          <Text style={styles.errorTitle}>{t('identify.no_results')}</Text>
+          <Text style={styles.errorText}>{t('identify.no_results_text')}</Text>
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Text style={styles.backBtnText}>Go Back</Text>
+            <Text style={styles.backBtnText}>{t('common.go_back')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -92,7 +93,7 @@ export default function IdentificationScreen({ route, navigation }) {
           <View style={styles.imageContainer}>
             <Image source={{ uri: imageUri }} style={styles.fishImage} resizeMode="cover" />
             <TouchableOpacity style={styles.backIcon} onPress={() => navigation.goBack()}>
-              <Ionicons name="arrow-back" size={22} color="#fff" />
+              <Ionicons name={dirIcon('arrow-back')} size={22} color="#fff" />
             </TouchableOpacity>
           </View>
         )}
@@ -104,7 +105,7 @@ export default function IdentificationScreen({ route, navigation }) {
             <View style={styles.dirtBanner}>
               <Ionicons name="warning-outline" size={15} color="#ffb74d" />
               <Text style={styles.dirtBannerText}>
-                Low confidence — sand or mud may be obscuring key features. Try rinsing the fish and retaking the photo from directly above.
+                {t('identify.low_confidence')}
               </Text>
             </View>
           )}
@@ -112,7 +113,7 @@ export default function IdentificationScreen({ route, navigation }) {
           {/* ── Top match card ───────────────────────── */}
           <View style={styles.topMatchCard}>
             <View style={styles.topMatchLeft}>
-              <Text style={styles.topMatchLabel}>TOP MATCH</Text>
+              <Text style={styles.topMatchLabel}>{t('identify.top_match')}</Text>
               <Text style={styles.topMatchName}>{topResult.species.name}</Text>
               <Text style={styles.topMatchSci}>{topResult.species.scientificName}</Text>
               {topResult.species.localName ? (
@@ -121,7 +122,7 @@ export default function IdentificationScreen({ route, navigation }) {
             </View>
             <View style={styles.topMatchConfBlock}>
               <Text style={[styles.topMatchPct, { color: confColor }]}>{confPct}%</Text>
-              <Text style={styles.topMatchConfLabel}>confidence</Text>
+              <Text style={styles.topMatchConfLabel}>{t('identify.confidence')}</Text>
             </View>
           </View>
 
@@ -130,7 +131,7 @@ export default function IdentificationScreen({ route, navigation }) {
             <View style={styles.featuresCard}>
               <View style={styles.featuresHeader}>
                 <Ionicons name="search-outline" size={14} color="#00d4aa" />
-                <Text style={styles.featuresTitle}>Structural Observations</Text>
+                <Text style={styles.featuresTitle}>{t('identify.what_we_see')}</Text>
               </View>
               {topFeatures.map((f, i) => (
                 <View key={i} style={styles.featureRow}>
@@ -140,7 +141,7 @@ export default function IdentificationScreen({ route, navigation }) {
               ))}
               {reasoning && (
                 <View style={styles.reasoningBox}>
-                  <Text style={styles.reasoningLabel}>Analysis</Text>
+                  <Text style={styles.reasoningLabel}>{t('identify.why')}</Text>
                   <Text style={styles.reasoningText}>{reasoning}</Text>
                 </View>
               )}
@@ -149,8 +150,8 @@ export default function IdentificationScreen({ route, navigation }) {
 
           {/* ── Tab bar ──────────────────────────────── */}
           <View style={styles.tabBar}>
-            <TabBtn label="All Matches" active={selectedTab === 'results'} onPress={() => setSelectedTab('results')} />
-            <TabBtn label="Species Info" active={selectedTab === 'details'} onPress={() => setSelectedTab('details')} />
+            <TabBtn label={t('identify.all_matches')} active={selectedTab === 'results'} onPress={() => setSelectedTab('results')} />
+            <TabBtn label={t('identify.species_info')} active={selectedTab === 'details'} onPress={() => setSelectedTab('details')} />
           </View>
 
           {selectedTab === 'results' ? (
@@ -201,14 +202,14 @@ export default function IdentificationScreen({ route, navigation }) {
               ) : (
                 <>
                   <Ionicons name="bookmark-outline" size={18} color="#0a1628" />
-                  <Text style={styles.saveBtnText}>Save to My Sightings</Text>
+                  <Text style={styles.saveBtnText}>{t('identify.save')}</Text>
                 </>
               )}
             </TouchableOpacity>
           ) : (
             <View style={styles.savedConfirm}>
               <Ionicons name="checkmark-circle" size={20} color="#00d4aa" />
-              <Text style={styles.savedText}>Saved to your sightings diary</Text>
+              <Text style={styles.savedText}>{t('identify.saved')}</Text>
             </View>
           )}
 
@@ -226,10 +227,10 @@ export default function IdentificationScreen({ route, navigation }) {
               <Ionicons name="cloud-upload-outline" size={18} color="#00d4aa" />
             </View>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.logSyncTitle}>Log to UAE Angler</Text>
-              <Text style={styles.logSyncSub}>Add weight, bait, video link (YouTube/TikTok/Instagram/Facebook) · sync to your profile</Text>
+              <Text style={styles.logSyncTitle}>{t('identify.log_title')}</Text>
+              <Text style={styles.logSyncSub}>{t('identify.log_sub')}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#2a4a6a" />
+            <Ionicons name={dirIcon('chevron-forward')} size={16} color="#2a4a6a" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -238,18 +239,18 @@ export default function IdentificationScreen({ route, navigation }) {
               const sp = topResult.species;
               const page = sp.slug ? `https://uaeangler.com/species/${sp.slug}` : 'https://uaeangler.com/species';
               Share.share({
-                message: `Just caught a ${sp.name}${sp.localName ? ` (${sp.localName})` : ''}, identified by Ocean Sentinel.\nAbout this fish: ${page}\nGet the app: https://uaeangler.com/ocean-sentinel`,
+                message: t('identify.share_message', { fish: `${sp.name}${sp.localName ? ` (${sp.localName})` : ''}`, page, app: 'https://uaeangler.com/ocean-sentinel' }),
               }).catch(() => {});
             }}
             activeOpacity={0.85}
           >
             <Ionicons name="logo-whatsapp" size={18} color="#00d4aa" />
-            <Text style={styles.shareText}>Share your catch</Text>
+            <Text style={styles.shareText}>{t('identify.share')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.newScanBtn} onPress={() => navigation.goBack()}>
             <Ionicons name="camera-outline" size={18} color="#e8f4fd" />
-            <Text style={styles.newScanText}>Scan Another Fish</Text>
+            <Text style={styles.newScanText}>{t('identify.scan_another')}</Text>
           </TouchableOpacity>
 
           <View style={{ height: 30 }} />

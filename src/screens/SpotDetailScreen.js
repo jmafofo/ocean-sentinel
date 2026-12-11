@@ -9,6 +9,7 @@ import MapFallback from '../components/MapFallback';
 import MapView, { Marker } from 'react-native-maps';
 import BiteIndexCard from '../components/BiteIndexCard';
 import SpotAlertToggle from '../components/SpotAlertToggle';
+import { t, dirIcon } from '../i18n';
 
 const C = {
   bg: '#050e1f',
@@ -29,7 +30,7 @@ export default function SpotDetailScreen({ route, navigation }) {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <Text style={styles.emptyTitle}>Spot not found</Text>
+          <Text style={styles.emptyTitle}>{t('spot.not_found')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -41,7 +42,7 @@ export default function SpotDetailScreen({ route, navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={20} color={C.text} />
+            <Ionicons name={dirIcon('arrow-back')} size={20} color={C.text} />
           </TouchableOpacity>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={styles.eyebrow}>// {spot.emirate.toUpperCase()}</Text>
@@ -70,7 +71,7 @@ export default function SpotDetailScreen({ route, navigation }) {
 
         {/* Info */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>◆ ABOUT THIS SPOT</Text>
+          <Text style={styles.infoTitle}>◆ {t('spot.about')}</Text>
           <Text style={styles.infoDesc}>{spot.description}</Text>
 
           <View style={styles.coordRow}>
@@ -86,7 +87,7 @@ export default function SpotDetailScreen({ route, navigation }) {
 
         {/* Target species */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>◆ TARGET SPECIES</Text>
+          <Text style={styles.infoTitle}>◆ {t('spot.target_species')}</Text>
           <View style={styles.speciesWrap}>
             {spot.targetSpecies.map((s, i) => (
               <View key={i} style={styles.speciesPill}>
@@ -104,7 +105,7 @@ export default function SpotDetailScreen({ route, navigation }) {
           activeOpacity={0.88}
         >
           <Ionicons name="navigate" size={20} color={C.bg} style={{ marginRight: 8 }} />
-          <Text style={styles.navBtnText}>NAVIGATE TO SPOT</Text>
+          <Text style={styles.navBtnText}>{t('spot.navigate')}</Text>
         </TouchableOpacity>
 
         <View style={{ height: 30 }} />

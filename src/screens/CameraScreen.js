@@ -12,6 +12,7 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import { identifyFish } from '../services/fishIdentifier';
 import { showPremiumNeeded } from '../services/premium';
+import { t } from '../i18n';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const VIEWFINDER_SIZE = SCREEN_W * 0.75;
@@ -55,7 +56,7 @@ export default function CameraScreen({ navigation }) {
   const toggleTorch = useCallback(() => {
     if (torchCooldown) return;
     if (facing === 'front') {
-      Alert.alert('Torch unavailable', 'Torch is only available on the rear camera.');
+      Alert.alert(t('camera.torch_unavailable_title'), t('camera.torch_unavailable_msg'));
       return;
     }
     setTorch(prev => !prev);
@@ -92,14 +93,14 @@ export default function CameraScreen({ navigation }) {
           skipProcessing: true, // avoids extra native processing that can hang
         }),
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Camera capture timed out. Please try again.')), 5000)
+          setTimeout(() => reject(new Error(t('camera.capture_timeout'))), 5000)
         ),
       ]);
       setCapturedUri(await shrinkPhoto(photo.uri));
       // Keep torch OFF after capture — re-enable only when retaking
       setTorch(false);
     } catch (err) {
-      Alert.alert('Capture Failed', err.message);
+      Alert.alert(t('camera.capture_failed'), err.message);
       // Restore torch on error so user can retry
       if (hadTorch) setTorch(true);
     } finally {
@@ -111,7 +112,7 @@ export default function CameraScreen({ navigation }) {
   const pickFromGallery = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission Required', 'Please allow access to your photo library.');
+      Alert.alert(t('camera.permission_required'), t('camera.gallery_permission'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -124,7 +125,7 @@ export default function CameraScreen({ navigation }) {
       try {
         setCapturedUri(await shrinkPhoto(result.assets[0].uri));
       } catch (err) {
-        Alert.alert('Photo not usable', err.message);
+        Alert.alert(t('camera.photo_not_usable'), err.message);
       }
     }
   };
@@ -145,13 +146,13 @@ export default function CameraScreen({ navigation }) {
       }
       let userMessage;
       if (msg === 'SESSION_EXPIRED') {
-        userMessage = 'Your session has expired. Please sign in again from the Profile tab.';
+        userMessage = t('camera.session_expired');
       } else if (msg.includes('internet') || msg.includes('connection') || msg.includes('network')) {
         userMessage = msg; // already user-friendly from apiFetch
       } else {
-        userMessage = `Identification failed: ${msg}`;
+        userMessage = t('camera.identification_failed_detail', { msg });
       }
-      Alert.alert('Identification Failed', userMessage);
+      Alert.alert(t('camera.identification_failed'), userMessage);
     } finally {
       setIdentifying(false);
     }
@@ -167,7 +168,7 @@ export default function CameraScreen({ navigation }) {
           source={{ uri: capturedUri }}
           style={styles.previewImage}
           resizeMode="cover"
-          onError={() => { setCapturedUri(null); Alert.alert('Photo not shown', 'Please take the photo again.'); }}
+          onError={() => { setCapturedUri(null); Alert.alert(t('camera.photo_not_shown_title'), t('camera.photo_not_shown_msg')); }}
         />
 
         {/* Overlay */}
@@ -175,19 +176,19 @@ export default function CameraScreen({ navigation }) {
           {identifying ? (
             <View style={styles.identifyingBanner}>
               <ActivityIndicator color="#00d4aa" size="small" />
-              <Text style={styles.identifyingText}>Analyzing fish…</Text>
+              <Text style={styles.identifyingText}>{t('camera.analyzing')}</Text>
             </View>
           ) : (
             <>
-              <Text style={styles.previewHint}>Ready to identify?</Text>
+              <Text style={styles.previewHint}>{t('camera.ready')}</Text>
               <View style={styles.previewActions}>
                 <TouchableOpacity style={styles.retakeBtn} onPress={retake}>
                   <Ionicons name="refresh" size={20} color="#e8f4fd" />
-                  <Text style={styles.retakeBtnText}>Retake</Text>
+                  <Text style={styles.retakeBtnText}>{t('camera.retake')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.identifyBtn} onPress={runIdentification}>
                   <Ionicons name="search" size={20} color="#0a1628" />
-                  <Text style={styles.identifyBtnText}>Identify Fish</Text>
+                  <Text style={styles.identifyBtnText}>{t('camera.identify')}</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -224,7 +225,7 @@ export default function CameraScreen({ navigation }) {
             color={facing === 'front' ? '#555' : torch ? '#ffb74d' : '#fff'}
           />
         </TouchableOpacity>
-        <Text style={styles.cameraTitle}>Fish Scanner</Text>
+        <Text style={styles.cameraTitle}>{t('camera.title')}</Text>
         <TouchableOpacity onPress={switchFacing} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="camera-reverse-outline" size={22} color="#fff" />
         </TouchableOpacity>
@@ -238,10 +239,10 @@ export default function CameraScreen({ navigation }) {
           <Corner position="bottomLeft" />
           <Corner position="bottomRight" />
         </View>
-        <Text style={styles.viewfinderHint}>Centre the fish in the frame</Text>
+        <Text style={styles.viewfinderHint}>{t('camera.viewfinder_hint')}</Text>
         <View style={styles.fieldTip}>
           <Ionicons name="information-circle-outline" size={13} color="#8ab4d4" />
-          <Text style={styles.fieldTipText}>Lay flat · rinse sand/mud · shoot from above</Text>
+          <Text style={styles.fieldTipText}>{t('camera.field_tip')}</Text>
         </View>
       </View>
 
@@ -249,7 +250,7 @@ export default function CameraScreen({ navigation }) {
       <View style={styles.controls}>
         <TouchableOpacity style={styles.galleryBtn} onPress={pickFromGallery}>
           <Ionicons name="images-outline" size={26} color="#fff" />
-          <Text style={styles.galleryLabel}>Gallery</Text>
+          <Text style={styles.galleryLabel}>{t('camera.gallery')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

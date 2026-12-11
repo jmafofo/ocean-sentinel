@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { t, dirIcon } from '../i18n';
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   RefreshControl, StyleSheet,
@@ -81,6 +82,9 @@ export default function ClubDetailScreen({ route, navigation }) {
     setRsvpLoading((p) => ({ ...p, [tripId]: false }));
   }
 
+  // Server words (visibility, role, trip status) shown in the chosen language when known.
+  const word = (prefix, v) => { const k = `${prefix}.${v}`; const w = t(k); return w === k ? v : w; };
+
   function statusColor(status) {
     if (status === 'open') return C.green;
     if (status === 'full') return C.amber;
@@ -102,7 +106,7 @@ export default function ClubDetailScreen({ route, navigation }) {
         <Ionicons name="alert-circle" size={32} color={C.red} />
         <Text style={styles.error}>{error}</Text>
         <TouchableOpacity onPress={load} style={styles.retryBtn}>
-          <Text style={styles.retryText}>Retry</Text>
+          <Text style={styles.retryText}>{t('common.retry')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -120,7 +124,7 @@ export default function ClubDetailScreen({ route, navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={C.text} />
+          <Ionicons name={dirIcon('arrow-back')} size={22} color={C.text} />
         </TouchableOpacity>
         <Text style={styles.title}>{club?.club?.name || name}</Text>
         {club?.club?.description ? (
@@ -128,19 +132,19 @@ export default function ClubDetailScreen({ route, navigation }) {
         ) : null}
         <View style={styles.row}>
           <Ionicons name="people" size={12} color={C.muted} />
-          <Text style={styles.small}>{club?.club?.member_count ?? 0} members</Text>
+          <Text style={styles.small}>{t('club.members_count', { n: club?.club?.member_count ?? 0 })}</Text>
           <Text style={styles.dot}> · </Text>
-          <Text style={styles.small}>{club?.club?.visibility}</Text>
+          <Text style={styles.small}>{word('club.visibility', club?.club?.visibility)}</Text>
         </View>
 
         {!isMember && isInvited && (
           <TouchableOpacity style={styles.primaryBtn} onPress={handleJoin}>
-            <Text style={styles.primaryBtnText}>Accept Invite</Text>
+            <Text style={styles.primaryBtnText}>{t('club.accept_invite')}</Text>
           </TouchableOpacity>
         )}
         {!isMember && !isInvited && (
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>Private club — invite only</Text>
+            <Text style={styles.badgeText}>{t('club.private_invite_only')}</Text>
           </View>
         )}
         {isAdmin && (
@@ -149,7 +153,7 @@ export default function ClubDetailScreen({ route, navigation }) {
             onPress={() => navigation.navigate('ClubSettings', { slug })}
           >
             <Ionicons name="settings" size={14} color={C.accent} />
-            <Text style={styles.secondaryBtnText}> Settings</Text>
+            <Text style={styles.secondaryBtnText}> {t('club.settings')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -157,7 +161,7 @@ export default function ClubDetailScreen({ route, navigation }) {
       {/* Members */}
       {isMember && club?.members && club.members.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Members</Text>
+          <Text style={styles.sectionTitle}>{t('club.members')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.memberRow}>
               {club.members.map((m) => (
@@ -167,7 +171,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                   </View>
                   <Text style={styles.memberName} numberOfLines={1}>{m.display_name || m.username}</Text>
                   {m.role !== 'member' && (
-                    <Text style={styles.memberRole}>{m.role}</Text>
+                    <Text style={styles.memberRole}>{word('club.role', m.role)}</Text>
                   )}
                 </View>
               ))}
@@ -179,11 +183,11 @@ export default function ClubDetailScreen({ route, navigation }) {
       {/* Trips */}
       {isMember && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Trips</Text>
+          <Text style={styles.sectionTitle}>{t('club.trips')}</Text>
           {posts.length === 0 ? (
             <View style={styles.emptyCard}>
               <Ionicons name="calendar-outline" size={28} color={C.border} />
-              <Text style={styles.emptyText}>No trips planned yet.</Text>
+              <Text style={styles.emptyText}>{t('club.no_trips')}</Text>
             </View>
           ) : (
             posts.map((post) => (
@@ -194,7 +198,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                       <Ionicons name="location" size={13} color={C.accent} />
                       <Text style={styles.tripDest}>{post.trip.destination}</Text>
                       <View style={[styles.statusBadge, { borderColor: statusColor(post.trip.status) }]}>
-                        <Text style={[styles.statusText, { color: statusColor(post.trip.status) }]}>{post.trip.status}</Text>
+                        <Text style={[styles.statusText, { color: statusColor(post.trip.status) }]}>{word('trip.status', post.trip.status)}</Text>
                       </View>
                     </View>
                     {(post.trip.start_date || post.trip.end_date) && (
@@ -209,7 +213,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                     )}
                     <View style={[styles.row, { marginTop: 4 }]}>
                       <Ionicons name="people" size={12} color={C.muted} />
-                      <Text style={styles.small}>{post.trip.rsvp_count} going{post.trip.max_participants ? ` / ${post.trip.max_participants}` : ''}</Text>
+                      <Text style={styles.small}>{t('club.going_count', { n: post.trip.rsvp_count })}{post.trip.max_participants ? ` / ${post.trip.max_participants}` : ''}</Text>
                       {post.trip.price_estimate && <Text style={styles.dot}> · {post.trip.price_estimate}</Text>}
                     </View>
                   </View>
@@ -224,7 +228,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                     disabled={rsvpLoading[post.trip_id]}
                   >
                     <Text style={[styles.rsvpText, post.trip.my_rsvp === 'confirmed' && styles.rsvpTextActive]}>
-                      {post.trip.my_rsvp === 'confirmed' ? '✓ Going' : 'Going'}
+                      {post.trip.my_rsvp === 'confirmed' ? t('club.going_done') : t('club.going')}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -233,7 +237,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                     disabled={rsvpLoading[post.trip_id]}
                   >
                     <Text style={[styles.rsvpText, post.trip.my_rsvp === 'interested' && { color: C.accent }]}>
-                      Interested
+                      {t('club.interested')}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -242,7 +246,7 @@ export default function ClubDetailScreen({ route, navigation }) {
                     disabled={rsvpLoading[post.trip_id]}
                   >
                     <Text style={[styles.rsvpText, post.trip.my_rsvp === 'declined' && { color: C.red }]}>
-                      Can&apos;t go
+                      {t('club.cant_go')}
                     </Text>
                   </TouchableOpacity>
                 </View>

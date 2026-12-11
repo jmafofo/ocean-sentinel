@@ -12,6 +12,8 @@ import { isLoggedIn, getUser, logout } from '../services/auth';
 import { deleteAccount, getMyProfile } from '../services/api';
 import { getSightingCount, getUniqueSpeciesCount } from '../services/database';
 import LoginScreen from './LoginScreen';
+import { t, dirIcon } from '../i18n';
+import LanguagePicker from '../components/LanguagePicker';
 
 const C = {
   bg: '#050e1f',
@@ -60,12 +62,12 @@ export default function ProfileScreen({ route, navigation }) {
 
   const handleLogout = () => {
     Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
+      t('profile.sign_out'),
+      t('profile.sign_out_confirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Sign Out',
+          text: t('profile.sign_out'),
           style: 'destructive',
           onPress: async () => {
             await logout();
@@ -87,20 +89,20 @@ export default function ProfileScreen({ route, navigation }) {
 
   const handleDelete = () => {
     Alert.alert(
-      'Delete your account?',
-      'This permanently removes your UAEAngler account, profile, catches, posts and comments, on the app and on uaeangler.com. It cannot be undone.',
+      t('profile.delete_title'),
+      t('profile.delete_text'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete account',
+          text: t('profile.delete_account'),
           style: 'destructive',
           onPress: async () => {
             try {
               const result = await deleteAccount();
               await signedOut();
-              Alert.alert(result.deleted ? 'Account deleted' : 'Request received', result.deleted ? 'Your account has been deleted.' : result.message);
+              Alert.alert(result.deleted ? t('profile.deleted_title') : t('profile.request_received'), result.deleted ? t('profile.deleted_text') : result.message);
             } catch (err) {
-              Alert.alert('Could not delete your account', err.message === 'SESSION_EXPIRED' ? 'Please sign in again and retry.' : err.message);
+              Alert.alert(t('profile.delete_failed'), err.message === 'SESSION_EXPIRED' ? t('profile.sign_in_again') : err.message);
             }
           },
         },
@@ -126,7 +128,7 @@ export default function ProfileScreen({ route, navigation }) {
     );
   }
 
-  const displayName = profile?.display_name || user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || 'Angler';
+  const displayName = profile?.display_name || user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || t('profile.angler');
   const username = profile?.username || user?.user_metadata?.username || null;
 
   return (
@@ -135,11 +137,11 @@ export default function ProfileScreen({ route, navigation }) {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={20} color={C.text} />
+            <Ionicons name={dirIcon('arrow-back')} size={20} color={C.text} />
           </TouchableOpacity>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.eyebrow}>// ACCOUNT</Text>
-            <Text style={styles.title}>PROFILE</Text>
+            <Text style={styles.eyebrow}>// {t('profile.account')}</Text>
+            <Text style={styles.title}>{t('profile.title')}</Text>
           </View>
         </View>
 
@@ -163,28 +165,28 @@ export default function ProfileScreen({ route, navigation }) {
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
             <Ionicons name="fish-outline" size={20} color={C.accent} />
-            <Text style={styles.statLabel}>Catches</Text>
+            <Text style={styles.statLabel}>{t('profile.catches')}</Text>
             <Text style={styles.statValue}>
               {catchCount === null ? '—' : catchCount}
             </Text>
           </View>
           <View style={styles.statCard}>
             <Ionicons name="trophy-outline" size={20} color={C.accent} />
-            <Text style={styles.statLabel}>Species</Text>
+            <Text style={styles.statLabel}>{t('profile.species')}</Text>
             <Text style={styles.statValue}>
               {speciesCount === null ? '—' : speciesCount}
             </Text>
           </View>
           <View style={styles.statCard}>
             <Ionicons name="location-outline" size={20} color={C.accent} />
-            <Text style={styles.statLabel}>Spots</Text>
+            <Text style={styles.statLabel}>{t('profile.spots')}</Text>
             <Text style={styles.statValue}>—</Text>
           </View>
         </View>
 
         {/* Actions */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>// SETTINGS</Text>
+          <Text style={styles.sectionLabel}>// {t('profile.settings')}</Text>
 
           <TouchableOpacity
             style={styles.actionRow}
@@ -192,30 +194,32 @@ export default function ProfileScreen({ route, navigation }) {
           >
             <Ionicons name="globe-outline" size={18} color={C.sub} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.actionText}>{username ? 'Creator profile' : 'Set up your profile'}</Text>
+              <Text style={styles.actionText}>{username ? t('profile.creator_profile') : t('profile.set_up_profile')}</Text>
               <Text style={styles.actionUrl} numberOfLines={1}>
-                {username ? `uaeangler.com/creators/${username}` : 'Choose a username on uaeangler.com'}
+                {username ? `uaeangler.com/creators/${username}` : t('profile.choose_username')}
               </Text>
             </View>
             <Ionicons name="open-outline" size={14} color={C.dim} />
           </TouchableOpacity>
 
+          <LanguagePicker style={{ marginVertical: 10 }} />
+
           <TouchableOpacity style={styles.actionRow} onPress={handleLogout}>
             <Ionicons name="log-out-outline" size={18} color="#ef5350" />
-            <Text style={[styles.actionText, { color: '#ef5350' }]}>Sign Out</Text>
-            <Ionicons name="chevron-forward" size={14} color={C.dim} />
+            <Text style={[styles.actionText, { color: '#ef5350' }]}>{t('profile.sign_out')}</Text>
+            <Ionicons name={dirIcon('chevron-forward')} size={14} color={C.dim} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.actionRow} onPress={handleDelete} accessibilityRole="button" accessibilityLabel="Delete account">
+          <TouchableOpacity style={styles.actionRow} onPress={handleDelete} accessibilityRole="button" accessibilityLabel={t('profile.delete_account')}>
             <Ionicons name="trash-outline" size={18} color="#ef5350" />
-            <Text style={[styles.actionText, { color: '#ef5350' }]}>Delete Account</Text>
-            <Ionicons name="chevron-forward" size={14} color={C.dim} />
+            <Text style={[styles.actionText, { color: '#ef5350' }]}>{t('profile.delete_account')}</Text>
+            <Ionicons name={dirIcon('chevron-forward')} size={14} color={C.dim} />
           </TouchableOpacity>
         </View>
 
         <View style={{ height: 40 }} />
         <Text style={{ color: '#4a7fa8', fontSize: 11, textAlign: 'center', marginVertical: 18 }}>
-          Ocean Sentinel {Constants.expoConfig?.version ?? ''}{Updates.updateId && !Updates.isEmbeddedLaunch ? ` · update ${Updates.updateId.slice(0, 8)}` : ''}
+          Ocean Sentinel {Constants.expoConfig?.version ?? ''}{Updates.updateId && !Updates.isEmbeddedLaunch ? ` · ${t('profile.update', { id: Updates.updateId.slice(0, 8) })}` : ''}
         </Text>
       </ScrollView>
     </SafeAreaView>

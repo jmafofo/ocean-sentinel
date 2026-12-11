@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { t } from '../i18n';
 import {
   View, Text, FlatList, TouchableOpacity, RefreshControl,
   ActivityIndicator, StyleSheet,
@@ -66,9 +67,9 @@ export default function ClubsScreen({ navigation }) {
             ) : null}
             <View style={styles.row}>
               <Ionicons name="people" size={12} color={C.muted} />
-              <Text style={styles.small}>{item.member_count} member{item.member_count !== 1 ? 's' : ''}</Text>
+              <Text style={styles.small}>{item.member_count === 1 ? t('club.member_one') : t('club.members_count', { n: item.member_count })}</Text>
               <Text style={styles.dot}> · </Text>
-              <Text style={styles.small}>{item.visibility}</Text>
+              <Text style={styles.small}>{t(`club.visibility.${item.visibility}`) === `club.visibility.${item.visibility}` ? item.visibility : t(`club.visibility.${item.visibility}`)}</Text>
             </View>
           </View>
         </View>
@@ -79,8 +80,8 @@ export default function ClubsScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Fishing Clubs</Text>
-        <Text style={styles.subtitle}>Private groups for serious anglers</Text>
+        <Text style={styles.title}>{t('clubs.title')}</Text>
+        <Text style={styles.subtitle}>{t('clubs.subtitle')}</Text>
       </View>
 
       <View style={styles.tabs}>
@@ -91,7 +92,7 @@ export default function ClubsScreen({ navigation }) {
             onPress={() => setFilter(tab)}
           >
             <Text style={[styles.tabText, filter === tab && styles.tabTextActive]}>
-              {tab === 'my' ? 'My Clubs' : 'Public'}
+              {tab === 'my' ? t('clubs.tab_my') : t('clubs.tab_public')}
             </Text>
           </TouchableOpacity>
         ))}
@@ -106,19 +107,19 @@ export default function ClubsScreen({ navigation }) {
           <Ionicons name="alert-circle" size={32} color="#e74c3c" />
           <Text style={styles.error}>{error}</Text>
           <TouchableOpacity onPress={load} style={styles.retryBtn}>
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : clubs.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="boat-outline" size={40} color={C.border} />
           <Text style={styles.emptyTitle}>
-            {filter === 'my' ? 'No clubs yet' : 'No public clubs'}
+            {filter === 'my' ? t('clubs.empty_my') : t('clubs.empty_public')}
           </Text>
           <Text style={styles.emptySub}>
             {filter === 'my'
-              ? 'Create a club or accept an invite to get started.'
-              : 'Check back later for public clubs.'}
+              ? t('clubs.empty_my_sub')
+              : t('clubs.empty_public_sub')}
           </Text>
         </View>
       ) : (

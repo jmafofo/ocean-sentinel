@@ -3,6 +3,8 @@ import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from 'rea
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import { loadLanguage, setLanguage } from './src/i18n';
+import { LanguageContext } from './src/i18n/LanguageContext';
 import AppNavigator, { navigationRef } from './src/navigation/AppNavigator';
 import { topSpots } from './src/data/topSpots';
 import LoginScreen from './src/screens/LoginScreen';
@@ -17,11 +19,18 @@ import {
 export default function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
+  // Changing the language bumps this key, which redraws every screen in the new language.
+  const [langKey, setLangKey] = useState(0);
+  const changeLanguage = async (code) => {
+    const restarting = await setLanguage(code);
+    if (!restarting) setLangKey(k => k + 1);
+  };
 
   // Check auth on launch + register for push notifications
   useEffect(() => {
     let mounted = true;
     (async () => {
+      try { await loadLanguage(); } catch {}
       try {
         const ok = await isLoggedIn();
         if (mounted) setLoggedIn(ok);
@@ -83,11 +92,13 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ErrorBoundary>
-          {loggedIn ? (
-            <AppNavigator onLogout={handleForceLogout} />
-          ) : (
-            <LoginScreen onLogin={() => setLoggedIn(true)} />
-          )}
+          <LanguageContext.Provider value={{ changeLanguage }}>
+            {loggedIn ? (
+              <AppNavigator key={langKey} onLogout={handleForceLogout} />
+            ) : (
+              <LoginScreen key={langKey} onLogin={() => setLoggedIn(true)} />
+            )}
+          </LanguageContext.Provider>
         </ErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>

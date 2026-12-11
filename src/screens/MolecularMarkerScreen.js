@@ -14,8 +14,11 @@ import {
   hybridMolecularIdentification,
   validateEdnaBarcode,
 } from '../services/molecularIdentifier';
+import { t, dirIcon } from '../i18n';
 
 const TABS = ['eDNA', 'SNP', 'Microsatellite', 'Hybrid'];
+// Tab ids stay fixed; these keys give their visible labels.
+const TAB_LABEL_KEYS = { eDNA: 'molecular.tab_edna', SNP: 'molecular.tab_snp', Microsatellite: 'molecular.tab_microsatellite', Hybrid: 'molecular.tab_hybrid' };
 
 export default function MolecularMarkerScreen({ navigation }) {
   const [activeTab, setActiveTab] = useState('eDNA');
@@ -28,24 +31,24 @@ export default function MolecularMarkerScreen({ navigation }) {
   // ── eDNA Analysis ─────────────────────────────────────────────────
   const runEdnaAnalysis = async () => {
     if (!ednaSequence.trim()) {
-      Alert.alert('Input Required', 'Please paste a DNA barcode sequence (COI, 16S, etc.)');
+      Alert.alert(t('molecular.input_required'), t('molecular.edna_input_needed'));
       return;
     }
 
     setAnalyzing(true);
     try {
       if (!validateEdnaBarcode(ednaSequence)) {
-        throw new Error('Invalid sequence format. Must be 100-2000 bp of ATCG bases.');
+        throw new Error(t('molecular.edna_invalid'));
       }
 
       const analysisResults = await identifyByEdna(ednaSequence);
       setResults({
-        method: 'eDNA Barcode',
+        method: t('molecular.method_edna'),
         results: analysisResults,
-        input: `${ednaSequence.length} bp sequence`,
+        input: t('molecular.input_bp', { n: ednaSequence.length }),
       });
     } catch (err) {
-      Alert.alert('eDNA Analysis Failed', err.message);
+      Alert.alert(t('molecular.edna_failed'), err.message);
     } finally {
       setAnalyzing(false);
     }
@@ -54,7 +57,7 @@ export default function MolecularMarkerScreen({ navigation }) {
   // ── SNP Analysis ──────────────────────────────────────────────────
   const runSnpAnalysis = async () => {
     if (!snpData.trim()) {
-      Alert.alert('Input Required', 'Please enter SNP data in JSON format');
+      Alert.alert(t('molecular.input_required'), t('molecular.snp_input_needed'));
       return;
     }
 
@@ -62,17 +65,17 @@ export default function MolecularMarkerScreen({ navigation }) {
     try {
       const snpArray = JSON.parse(snpData);
       if (!Array.isArray(snpArray)) {
-        throw new Error('SNP data must be a JSON array');
+        throw new Error(t('molecular.snp_must_be_array'));
       }
 
       const analysisResults = await identifyBySNP(snpArray);
       setResults({
-        method: 'SNP Panel',
+        method: t('molecular.method_snp'),
         results: analysisResults,
-        input: `${snpArray.length} SNPs analyzed`,
+        input: t('molecular.input_snps', { n: snpArray.length }),
       });
     } catch (err) {
-      Alert.alert('SNP Analysis Failed', err.message || 'Invalid JSON format');
+      Alert.alert(t('molecular.snp_failed'), err.message || t('molecular.invalid_json'));
     } finally {
       setAnalyzing(false);
     }
@@ -81,7 +84,7 @@ export default function MolecularMarkerScreen({ navigation }) {
   // ── Microsatellite Analysis ───────────────────────────────────────
   const runMicrosatelliteAnalysis = async () => {
     if (!microsatelliteData.trim()) {
-      Alert.alert('Input Required', 'Please enter microsatellite data in JSON format');
+      Alert.alert(t('molecular.input_required'), t('molecular.micro_input_needed'));
       return;
     }
 
@@ -89,17 +92,17 @@ export default function MolecularMarkerScreen({ navigation }) {
     try {
       const markerData = JSON.parse(microsatelliteData);
       if (typeof markerData !== 'object' || Array.isArray(markerData)) {
-        throw new Error('Microsatellite data must be a JSON object');
+        throw new Error(t('molecular.micro_must_be_object'));
       }
 
       const analysisResults = await identifyByMicrosatellite(markerData);
       setResults({
-        method: 'Microsatellite Markers',
+        method: t('molecular.method_micro'),
         results: analysisResults,
-        input: `${Object.keys(markerData).length} markers`,
+        input: t('molecular.input_markers', { n: Object.keys(markerData).length }),
       });
     } catch (err) {
-      Alert.alert('Microsatellite Analysis Failed', err.message || 'Invalid JSON format');
+      Alert.alert(t('molecular.micro_failed'), err.message || t('molecular.invalid_json'));
     } finally {
       setAnalyzing(false);
     }
@@ -122,19 +125,18 @@ export default function MolecularMarkerScreen({ navigation }) {
         {/* ── Header ──────────────────────────────────────────── */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={24} color="#00d4aa" />
+            <Ionicons name={dirIcon('arrow-back')} size={24} color="#00d4aa" />
           </TouchableOpacity>
-          <Text style={styles.title}>Molecular Identification</Text>
+          <Text style={styles.title}>{t('molecular.title')}</Text>
           <View style={{ width: 24 }} />
         </View>
 
         {/* ── Info card ────────────────────────────────────────── */}
         <View style={styles.infoCard}>
           <Ionicons name="flask-outline" size={24} color="#00d4aa" style={{ marginBottom: 8 }} />
-          <Text style={styles.infoTitle}>DNA-Based Fish Identification</Text>
+          <Text style={styles.infoTitle}>{t('molecular.info_title')}</Text>
           <Text style={styles.infoText}>
-            Identify fish species using molecular markers: eDNA barcodes, SNPs, and microsatellites.
-            Useful for larvae, degraded samples, and species confirmation.
+            {t('molecular.info_text')}
           </Text>
         </View>
 
@@ -147,7 +149,7 @@ export default function MolecularMarkerScreen({ navigation }) {
               onPress={() => setActiveTab(tab)}
             >
               <Text style={[styles.tabLabel, activeTab === tab && styles.tabLabelActive]}>
-                {tab}
+                {t(TAB_LABEL_KEYS[tab])}
               </Text>
             </TouchableOpacity>
           ))}
@@ -156,9 +158,9 @@ export default function MolecularMarkerScreen({ navigation }) {
         {/* ── Content views ───────────────────────────────────── */}
         {activeTab === 'eDNA' && (
           <View style={styles.content}>
-            <Text style={styles.label}>COI Barcode / 16S Sequence</Text>
+            <Text style={styles.label}>{t('molecular.edna_label')}</Text>
             <Text style={styles.hint}>
-              Paste a DNA sequence (100-2000 bp, ATCG only). Standard COI barcode recommended.
+              {t('molecular.edna_hint')}
             </Text>
             <TextInput
               style={styles.input}
@@ -173,7 +175,7 @@ export default function MolecularMarkerScreen({ navigation }) {
             />
             <View style={styles.charCount}>
               <Text style={styles.charCountText}>
-                {ednaSequence.length} bp · {ednaSequence.length > 0 ? 'Valid' : 'Enter sequence'}
+                {t('molecular.bp_count', { n: ednaSequence.length })} · {ednaSequence.length > 0 ? t('molecular.valid') : t('molecular.enter_sequence')}
               </Text>
             </View>
             <TouchableOpacity
@@ -186,7 +188,7 @@ export default function MolecularMarkerScreen({ navigation }) {
               ) : (
                 <>
                   <Ionicons name="analytics-outline" size={18} color="#0a1628" />
-                  <Text style={styles.analyzeBtnText}>Analyze Barcode</Text>
+                  <Text style={styles.analyzeBtnText}>{t('molecular.analyze_barcode')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -195,9 +197,9 @@ export default function MolecularMarkerScreen({ navigation }) {
 
         {activeTab === 'SNP' && (
           <View style={styles.content}>
-            <Text style={styles.label}>SNP Genotypes</Text>
+            <Text style={styles.label}>{t('molecular.snp_label')}</Text>
             <Text style={styles.hint}>
-              Enter SNP calls as JSON array: [{"{ snpName: 'SNP_001', allele1: 'A', allele2: 'T' }"}]
+              {t('molecular.snp_hint')} [{"{ snpName: 'SNP_001', allele1: 'A', allele2: 'T' }"}]
             </Text>
             <TextInput
               style={styles.input}
@@ -223,7 +225,7 @@ export default function MolecularMarkerScreen({ navigation }) {
               ) : (
                 <>
                   <Ionicons name="analytics-outline" size={18} color="#0a1628" />
-                  <Text style={styles.analyzeBtnText}>Analyze SNPs</Text>
+                  <Text style={styles.analyzeBtnText}>{t('molecular.analyze_snps')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -232,9 +234,9 @@ export default function MolecularMarkerScreen({ navigation }) {
 
         {activeTab === 'Microsatellite' && (
           <View style={styles.content}>
-            <Text style={styles.label}>Microsatellite Allele Sizes</Text>
+            <Text style={styles.label}>{t('molecular.micro_label')}</Text>
             <Text style={styles.hint}>
-              Enter repeat counts by marker: {"{"}Marker1: 189, Marker2: 134{"}"}
+              {t('molecular.micro_hint')} {"{"}Marker1: 189, Marker2: 134{"}"}
             </Text>
             <TextInput
               style={styles.input}
@@ -261,7 +263,7 @@ export default function MolecularMarkerScreen({ navigation }) {
               ) : (
                 <>
                   <Ionicons name="analytics-outline" size={18} color="#0a1628" />
-                  <Text style={styles.analyzeBtnText}>Analyze Markers</Text>
+                  <Text style={styles.analyzeBtnText}>{t('molecular.analyze_markers')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -270,17 +272,16 @@ export default function MolecularMarkerScreen({ navigation }) {
 
         {activeTab === 'Hybrid' && (
           <View style={styles.content}>
-            <Text style={styles.label}>Combine Multiple Methods</Text>
+            <Text style={styles.label}>{t('molecular.hybrid_label')}</Text>
             <Text style={styles.hint}>
-              Use two or more of the above methods for higher confidence identification.
-              Results are weighted and merged automatically.
+              {t('molecular.hybrid_hint')}
             </Text>
             <TouchableOpacity style={styles.methodCard} onPress={() => setActiveTab('eDNA')}>
               <Ionicons name="flask-outline" size={20} color="#00d4aa" />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.methodName}>1. Enter eDNA Barcode</Text>
+                <Text style={styles.methodName}>{t('molecular.step_edna')}</Text>
                 <Text style={styles.methodStatus}>
-                  {ednaSequence.length > 0 ? '✓ Ready' : '○ Pending'}
+                  {ednaSequence.length > 0 ? t('molecular.ready') : t('molecular.pending')}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -288,9 +289,9 @@ export default function MolecularMarkerScreen({ navigation }) {
             <TouchableOpacity style={styles.methodCard} onPress={() => setActiveTab('SNP')}>
               <Ionicons name="flask-outline" size={20} color="#00d4aa" />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.methodName}>2. Enter SNP Data</Text>
+                <Text style={styles.methodName}>{t('molecular.step_snp')}</Text>
                 <Text style={styles.methodStatus}>
-                  {snpData.length > 0 ? '✓ Ready' : '○ Pending'}
+                  {snpData.length > 0 ? t('molecular.ready') : t('molecular.pending')}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -301,15 +302,15 @@ export default function MolecularMarkerScreen({ navigation }) {
             >
               <Ionicons name="flask-outline" size={20} color="#00d4aa" />
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.methodName}>3. Enter Microsatellite Data</Text>
+                <Text style={styles.methodName}>{t('molecular.step_micro')}</Text>
                 <Text style={styles.methodStatus}>
-                  {microsatelliteData.length > 0 ? '✓ Ready' : '○ Pending'}
+                  {microsatelliteData.length > 0 ? t('molecular.ready') : t('molecular.pending')}
                 </Text>
               </View>
             </TouchableOpacity>
 
             <Text style={styles.hybridInfo}>
-              Enter data from at least 2 methods for hybrid identification
+              {t('molecular.hybrid_info')}
             </Text>
 
             <TouchableOpacity
@@ -329,12 +330,12 @@ export default function MolecularMarkerScreen({ navigation }) {
                       microsatellite: microsatelliteData.length > 0 ? results?.results || [] : null,
                     });
                     setResults({
-                      method: 'Hybrid Molecular',
+                      method: t('molecular.method_hybrid'),
                       results: hybridResults,
-                      input: 'Multiple methods',
+                      input: t('molecular.input_multiple'),
                     });
                   } catch (err) {
-                    Alert.alert('Hybrid Analysis Failed', err.message);
+                    Alert.alert(t('molecular.hybrid_failed'), err.message);
                   } finally {
                     setAnalyzing(false);
                   }
@@ -350,7 +351,7 @@ export default function MolecularMarkerScreen({ navigation }) {
               ) : (
                 <>
                   <Ionicons name="shuffle-outline" size={18} color="#0a1628" />
-                  <Text style={styles.analyzeBtnText}>Hybrid Analysis</Text>
+                  <Text style={styles.analyzeBtnText}>{t('molecular.hybrid_analysis')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -385,14 +386,14 @@ export default function MolecularMarkerScreen({ navigation }) {
                   <Text style={[styles.resultConfPct, { color: '#00d4aa' }]}>
                     {Math.round(result.confidence * 100)}%
                   </Text>
-                  <Text style={styles.resultConfLabel}>match</Text>
+                  <Text style={styles.resultConfLabel}>{t('molecular.match')}</Text>
                 </View>
               </TouchableOpacity>
             ))}
 
             <TouchableOpacity style={styles.viewBtn} onPress={viewDetailedResults}>
-              <Text style={styles.viewBtnText}>View Full Results</Text>
-              <Ionicons name="arrow-forward" size={16} color="#0a1628" />
+              <Text style={styles.viewBtnText}>{t('molecular.view_full')}</Text>
+              <Ionicons name={dirIcon('arrow-forward')} size={16} color="#0a1628" />
             </TouchableOpacity>
           </View>
         )}

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ConfidenceBar from './ConfidenceBar';
 import { getConfidenceColor } from '../services/fishIdentifier';
 import { formatTimestamp } from '../services/database';
+import { t } from '../i18n';
 
 const DANGER_ICONS = {
   none: null,
@@ -14,6 +15,27 @@ const DANGER_ICONS = {
   dangerous: { name: 'skull-outline', color: '#ef5350' },
   toxic: { name: 'nuclear-outline', color: '#ef5350' },
 };
+
+/** Conservation status and danger level arrive in English from the species data; show them in the app language. */
+const STATUS_KEYS = {
+  'Least Concern': 'fish.status_least_concern',
+  'Near Threatened': 'fish.status_near_threatened',
+  'Vulnerable': 'fish.status_vulnerable',
+  'Endangered': 'fish.status_endangered',
+  'Critically Endangered': 'fish.status_critically_endangered',
+  'Not Evaluated': 'fish.status_not_evaluated',
+  'Data Deficient': 'fish.status_data_deficient',
+};
+const DANGER_KEYS = {
+  minor: 'fish.danger_minor',
+  venomous: 'fish.danger_venomous',
+  'potentially dangerous': 'fish.danger_potentially_dangerous',
+  aggressive: 'fish.danger_aggressive',
+  dangerous: 'fish.danger_dangerous',
+  toxic: 'fish.danger_toxic',
+};
+const statusText = (s) => (STATUS_KEYS[s] ? t(STATUS_KEYS[s]) : s);
+const dangerText = (d) => (DANGER_KEYS[d] ? t(DANGER_KEYS[d]) : d);
 
 const STATUS_COLORS = {
   'Least Concern': '#00d4aa',
@@ -78,13 +100,13 @@ export default function FishCard({ species, confidence, timestamp, mode = 'resul
           </View>
           <View style={styles.detailBadges}>
             <View style={[styles.statusBadge, { borderColor: statusColor }]}>
-              <Text style={[styles.statusText, { color: statusColor }]}>{species.conservationStatus}</Text>
+              <Text style={[styles.statusText, { color: statusColor }]}>{statusText(species.conservationStatus)}</Text>
             </View>
             {dangerInfo && (
               <View style={[styles.dangerBadge, { borderColor: dangerInfo.color }]}>
                 <Ionicons name={dangerInfo.name} size={12} color={dangerInfo.color} />
                 <Text style={[styles.dangerText, { color: dangerInfo.color }]}>
-                  {species.dangerLevel}
+                  {dangerText(species.dangerLevel)}
                 </Text>
               </View>
             )}
@@ -93,12 +115,12 @@ export default function FishCard({ species, confidence, timestamp, mode = 'resul
 
         {/* Stats row */}
         <View style={styles.statsRow}>
-          <StatPill icon="resize-outline" value={`Up to ${species.maxSizeCm}cm`} label="Max size" />
-          <StatPill icon="arrow-down-outline" value={species.depth} label="Depth" />
+          <StatPill icon="resize-outline" value={t('fish.up_to_cm', { cm: species.maxSizeCm })} label={t('fish.max_size')} />
+          <StatPill icon="arrow-down-outline" value={species.depth} label={t('fish.depth')} />
           {species.edible != null && (
             <StatPill
               icon={species.edible ? 'restaurant-outline' : 'close-circle-outline'}
-              value={species.edible ? 'Edible' : 'Not edible'}
+              value={species.edible ? t('fish.edible') : t('fish.not_edible')}
               label=""
               color={species.edible ? '#00d4aa' : '#ff8a65'}
             />
@@ -109,14 +131,14 @@ export default function FishCard({ species, confidence, timestamp, mode = 'resul
         <Text style={styles.description}>{species.description}</Text>
 
         {/* Habitat & Diet */}
-        <InfoRow icon="location-outline" label="Habitat" value={species.habitat} />
-        <InfoRow icon="fish-outline" label="Diet" value={species.diet} />
-        <InfoRow icon="globe-outline" label="Regions" value={species.regions?.join(', ')} />
+        <InfoRow icon="location-outline" label={t('fish.habitat')} value={species.habitat} />
+        <InfoRow icon="fish-outline" label={t('fish.diet')} value={species.diet} />
+        <InfoRow icon="globe-outline" label={t('fish.regions')} value={species.regions?.join(', ')} />
 
         {/* Fun facts */}
         {species.funFacts?.length > 0 && (
           <View style={styles.factsSection}>
-            <Text style={styles.sectionTitle}>Interesting Facts</Text>
+            <Text style={styles.sectionTitle}>{t('fish.facts')}</Text>
             {species.funFacts.map((fact, i) => (
               <View key={i} style={styles.factRow}>
                 <Text style={styles.factBullet}>•</Text>

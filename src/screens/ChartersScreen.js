@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { t } from '../i18n';
 import {
   View, Text, FlatList, TouchableOpacity, RefreshControl,
   ActivityIndicator, StyleSheet, Linking,
@@ -23,6 +24,8 @@ const COAST_COLOR = {
   'Gulf of Oman': '#00d4aa',
   Both: '#a855f7',
 };
+
+const COAST_KEY = { 'Persian Gulf': 'coast.persian_gulf', 'Gulf of Oman': 'coast.gulf_of_oman', Both: 'coast.both' };
 
 export default function ChartersScreen({ navigation }) {
   const [charters, setCharters] = useState([]);
@@ -61,11 +64,11 @@ export default function ChartersScreen({ navigation }) {
           <View style={{ flex: 1 }}>
             <View style={styles.row}>
               <View style={[styles.coastBadge, { borderColor: coastColor }]}>
-                <Text style={[styles.coastText, { color: coastColor }]}>{item.coast}</Text>
+                <Text style={[styles.coastText, { color: coastColor }]}>{COAST_KEY[item.coast] ? t(COAST_KEY[item.coast]) : item.coast}</Text>
               </View>
               {item.is_verified && (
                 <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedText}>✓ Verified</Text>
+                  <Text style={styles.verifiedText}>{t('charters.verified')}</Text>
                 </View>
               )}
             </View>
@@ -76,7 +79,7 @@ export default function ChartersScreen({ navigation }) {
             </View>
           </View>
           <View style={styles.priceBox}>
-            <Text style={styles.priceLabel}>From</Text>
+            <Text style={styles.priceLabel}>{t('charters.from')}</Text>
             <Text style={styles.price}>AED {item.price_aed?.toLocaleString?.() || item.price_aed}</Text>
             <View style={styles.row}>
               <Ionicons name="star" size={11} color="#fbbf24" />
@@ -92,7 +95,7 @@ export default function ChartersScreen({ navigation }) {
           </View>
           <View style={styles.row}>
             <Ionicons name="people" size={12} color={C.accent} />
-            <Text style={styles.small}>Up to {item.capacity}</Text>
+            <Text style={styles.small}>{t('charters.up_to', { n: item.capacity })}</Text>
           </View>
         </View>
 
@@ -117,7 +120,7 @@ export default function ChartersScreen({ navigation }) {
           onPress={() => Linking.openURL(`mailto:info@uaeangler.com?subject=Charter Enquiry — ${item.name}`)}
         >
           <Ionicons name="call" size={14} color={C.accent} />
-          <Text style={styles.enquireText}> Enquire via UAE Anglers Hub</Text>
+          <Text style={styles.enquireText}>{t('charters.enquire')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -126,8 +129,8 @@ export default function ChartersScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Fishing Charters</Text>
-        <Text style={styles.subtitle}>Book a boat across the UAE</Text>
+        <Text style={styles.title}>{t('charters.title')}</Text>
+        <Text style={styles.subtitle}>{t('charters.subtitle')}</Text>
       </View>
 
       {loading ? (
@@ -139,13 +142,13 @@ export default function ChartersScreen({ navigation }) {
           <Ionicons name="alert-circle" size={32} color="#e74c3c" />
           <Text style={styles.error}>{error}</Text>
           <TouchableOpacity onPress={load} style={styles.retryBtn}>
-            <Text style={styles.retryText}>Retry</Text>
+            <Text style={styles.retryText}>{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : charters.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="boat-outline" size={40} color={C.border} />
-          <Text style={styles.emptyTitle}>No charters listed</Text>
+          <Text style={styles.emptyTitle}>{t('charters.empty')}</Text>
         </View>
       ) : (
         <FlatList

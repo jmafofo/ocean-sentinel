@@ -6,6 +6,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { login, signup, resendConfirmationEmail, loginWithGoogle } from '../services/auth';
+import { t } from '../i18n';
+import LanguagePicker from '../components/LanguagePicker';
 
 export default function LoginScreen({ onLogin }) {
   const [mode, setMode]                   = useState('signin'); // 'signin' | 'signup' | 'confirm'
@@ -24,7 +26,7 @@ export default function LoginScreen({ onLogin }) {
       onLogin();
     } catch (err) {
       if (err.message !== 'Sign in cancelled') {
-        Alert.alert('Google Sign-In Failed', err.message);
+        Alert.alert(t('login.google_failed'), err.message);
       }
     } finally {
       setLoading(false);
@@ -34,7 +36,7 @@ export default function LoginScreen({ onLogin }) {
   // ── Sign In ────────────────────────────────────────────────────────
   const handleSignIn = async () => {
     if (!email.trim() || !password) {
-      Alert.alert('Required Fields', 'Please enter your email and password.');
+      Alert.alert(t('login.required_fields'), t('login.enter_email_password'));
       return;
     }
     setLoading(true);
@@ -42,7 +44,7 @@ export default function LoginScreen({ onLogin }) {
       await login(email.trim().toLowerCase(), password);
       onLogin();
     } catch (err) {
-      Alert.alert('Sign In Failed', err.message);
+      Alert.alert(t('login.sign_in_failed'), err.message);
     } finally {
       setLoading(false);
     }
@@ -51,12 +53,12 @@ export default function LoginScreen({ onLogin }) {
   // ── Sign Up ────────────────────────────────────────────────────────
   const handleSignUp = async () => {
     if (!email.trim() || !password || !displayName.trim()) {
-      Alert.alert('Required Fields', 'Please fill in all fields.');
+      Alert.alert(t('login.required_fields'), t('login.fill_all_fields'));
       return;
     }
 
     if (password.length < 8) {
-      Alert.alert('Password Too Short', 'Password must be at least 8 characters.');
+      Alert.alert(t('login.password_short_title'), t('login.password_short'));
       return;
     }
 
@@ -68,14 +70,14 @@ export default function LoginScreen({ onLogin }) {
         setConfirmEmail(email.trim().toLowerCase());
         setMode('confirm');
         Alert.alert(
-          'Confirm Your Email',
-          `A confirmation link has been sent to ${email}. Click the link in your email to verify your account.`
+          t('login.confirm_email_title'),
+          t('login.confirm_email_sent', { email })
         );
       } else {
         onLogin();
       }
     } catch (err) {
-      Alert.alert('Sign Up Failed', err.message);
+      Alert.alert(t('login.sign_up_failed'), err.message);
     } finally {
       setLoading(false);
     }
@@ -84,16 +86,16 @@ export default function LoginScreen({ onLogin }) {
   // ── Resend Confirmation Email ──────────────────────────────────────
   const handleResendConfirmation = async () => {
     if (!confirmEmail) {
-      Alert.alert('Error', 'No email to resend confirmation to.');
+      Alert.alert(t('common.error'), t('login.no_email_to_resend'));
       return;
     }
 
     setLoading(true);
     try {
       await resendConfirmationEmail(confirmEmail);
-      Alert.alert('Email Sent', `Confirmation email resent to ${confirmEmail}`);
+      Alert.alert(t('login.email_sent'), t('login.confirmation_resent', { email: confirmEmail }));
     } catch (err) {
-      Alert.alert('Resend Failed', err.message);
+      Alert.alert(t('login.resend_failed'), err.message);
     } finally {
       setLoading(false);
     }
@@ -106,23 +108,25 @@ export default function LoginScreen({ onLogin }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          <LanguagePicker compact style={{ marginBottom: 16 }} />
+
           {/* Logo */}
           <View style={styles.logoRow}>
             <Image source={require('../../assets/icon.png')} style={styles.logoIcon} />
             <Text style={styles.logoText}>Ocean Sentinel</Text>
           </View>
-          <Text style={styles.tagline}>Fish Identification & Tracking</Text>
+          <Text style={styles.tagline}>{t('login.tagline')}</Text>
 
           {mode !== 'confirm' ? (
             // ── Sign In / Sign Up Form ──────────────────────────────────
             <View style={styles.card}>
               <Text style={styles.heading}>
-                {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
+                {mode === 'signin' ? t('login.welcome_back') : t('login.create_account')}
               </Text>
               <Text style={styles.sub}>
                 {mode === 'signin'
-                  ? 'Sign in to sync catches to UAE Angler'
-                  : 'Register your UAE Angler account'}
+                  ? t('login.signin_sub')
+                  : t('login.signup_sub')}
               </Text>
 
               {/* Google Sign-In */}
@@ -134,13 +138,13 @@ export default function LoginScreen({ onLogin }) {
               >
                 <Ionicons name="logo-google" size={18} color="#fff" />
                 <Text style={styles.googleBtnText}>
-                  Continue with Google
+                  {t('login.continue_google')}
                 </Text>
               </TouchableOpacity>
 
               <View style={styles.dividerRow}>
                 <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>or</Text>
+                <Text style={styles.dividerText}>{t('login.or')}</Text>
                 <View style={styles.dividerLine} />
               </View>
 
@@ -152,7 +156,7 @@ export default function LoginScreen({ onLogin }) {
                     style={styles.input}
                     value={displayName}
                     onChangeText={setDisplayName}
-                    placeholder="Display name"
+                    placeholder={t('login.display_name')}
                     placeholderTextColor="#4a7fa8"
                     autoCapitalize="words"
                   />
@@ -166,7 +170,7 @@ export default function LoginScreen({ onLogin }) {
                   style={styles.input}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="Email address"
+                  placeholder={t('login.email')}
                   placeholderTextColor="#4a7fa8"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -182,7 +186,7 @@ export default function LoginScreen({ onLogin }) {
                   style={[styles.input, { flex: 1 }]}
                   value={password}
                   onChangeText={setPassword}
-                  placeholder={mode === 'signin' ? 'Password' : 'Password (min 8 chars)'}
+                  placeholder={mode === 'signin' ? t('login.password') : t('login.password_min')}
                   placeholderTextColor="#4a7fa8"
                   secureTextEntry={!showPass}
                   autoCapitalize="none"
@@ -199,7 +203,7 @@ export default function LoginScreen({ onLogin }) {
                   style={styles.forgotBtn}
                   accessibilityRole="link"
                 >
-                  <Text style={styles.forgotText}>Forgot password?</Text>
+                  <Text style={styles.forgotText}>{t('login.forgot_password')}</Text>
                 </TouchableOpacity>
               )}
 
@@ -212,13 +216,13 @@ export default function LoginScreen({ onLogin }) {
                 {loading ? (
                   <ActivityIndicator color="#0a1628" size="small" />
                 ) : (
-                  <Text style={styles.btnText}>{mode === 'signin' ? 'Sign In' : 'Create Account'}</Text>
+                  <Text style={styles.btnText}>{mode === 'signin' ? t('login.sign_in') : t('login.create_account')}</Text>
                 )}
               </TouchableOpacity>
 
               {/* Toggle Mode */}
               <Text style={styles.togglePrompt}>
-                {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
+                {mode === 'signin' ? t('login.no_account') : t('login.have_account')}{' '}
                 <Text
                   style={styles.toggleLink}
                   onPress={() => {
@@ -228,7 +232,7 @@ export default function LoginScreen({ onLogin }) {
                     setDisplayName('');
                   }}
                 >
-                  {mode === 'signin' ? 'Sign Up' : 'Sign In'}
+                  {mode === 'signin' ? t('login.sign_up') : t('login.sign_in')}
                 </Text>
               </Text>
             </View>
@@ -238,9 +242,9 @@ export default function LoginScreen({ onLogin }) {
               <View style={styles.confirmHeader}>
                 <Ionicons name="mail-unread-outline" size={48} color="#00d4aa" />
               </View>
-              <Text style={styles.heading}>Check Your Email</Text>
+              <Text style={styles.heading}>{t('login.check_email')}</Text>
               <Text style={styles.sub}>
-                We sent a confirmation link to:
+                {t('login.sent_link_to')}
               </Text>
               <Text style={styles.confirmEmailDisplay}>{confirmEmail}</Text>
 
@@ -248,15 +252,15 @@ export default function LoginScreen({ onLogin }) {
               <View style={styles.instructions}>
                 <View style={styles.instructionRow}>
                   <Text style={styles.instructionNum}>1</Text>
-                  <Text style={styles.instructionText}>Open the email from Ocean Sentinel</Text>
+                  <Text style={styles.instructionText}>{t('login.step_open_email')}</Text>
                 </View>
                 <View style={styles.instructionRow}>
                   <Text style={styles.instructionNum}>2</Text>
-                  <Text style={styles.instructionText}>Click the confirmation link</Text>
+                  <Text style={styles.instructionText}>{t('login.step_click_link')}</Text>
                 </View>
                 <View style={styles.instructionRow}>
                   <Text style={styles.instructionNum}>3</Text>
-                  <Text style={styles.instructionText}>Return to this screen to sign in</Text>
+                  <Text style={styles.instructionText}>{t('login.step_return')}</Text>
                 </View>
               </View>
 
@@ -271,7 +275,7 @@ export default function LoginScreen({ onLogin }) {
                 ) : (
                   <>
                     <Ionicons name="send-outline" size={16} color="#00d4aa" style={{ marginRight: 8 }} />
-                    <Text style={styles.btnSecondaryText}>Resend Email</Text>
+                    <Text style={styles.btnSecondaryText}>{t('login.resend_email')}</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -287,7 +291,7 @@ export default function LoginScreen({ onLogin }) {
                 style={styles.backBtn}
               >
                 <Ionicons name="arrow-back-outline" size={16} color="#00d4aa" style={{ marginRight: 6 }} />
-                <Text style={styles.backBtnText}>Back to Sign In</Text>
+                <Text style={styles.backBtnText}>{t('login.back_to_sign_in')}</Text>
               </TouchableOpacity>
             </View>
           )}

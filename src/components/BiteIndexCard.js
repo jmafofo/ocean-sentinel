@@ -6,24 +6,37 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Share } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { API_BASE } from '../config';
+import { t } from '../i18n';
 
 const C = { card: '#0d1f3c', border: '#12305a', accent: '#00d4aa', text: '#ddeeff', sub: '#6a9fc0', dim: '#2a4a6a' };
 const TONE = { Excellent: '#00d4aa', Good: '#4fc3f7', Fair: '#f5c542', Poor: '#2a4a6a' };
 
 function dayName(date, i) {
-  if (i === 0) return 'Today';
-  if (i === 1) return 'Tomorrow';
+  if (i === 0) return t('bite.today');
+  if (i === 1) return t('bite.tomorrow');
   const d = new Date(`${date}T12:00:00+04:00`);
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate();
+  const day = ['bite.sun', 'bite.mon', 'bite.tue', 'bite.wed', 'bite.thu', 'bite.fri', 'bite.sat'][d.getUTCDay()];
+  return t('bite.weekday_date', { day: t(day), date: d.getUTCDate() });
+}
+
+/** Excellent / Good / Fair / Poor come from the server in English. */
+function labelText(label) {
+  const key = { Excellent: 'bite.label_excellent', Good: 'bite.label_good', Fair: 'bite.label_fair', Poor: 'bite.label_poor' }[label];
+  return key ? t(key) : label;
 }
 
 /** WhatsApp-ready message: the best day this week, a map pin, and where to get the app. */
 function shareBestDay(days, name, latitude, longitude) {
   const i = days.reduce((b, d, k) => (d.score > days[b].score ? k : b), 0);
   const d = days[i], w = d.best[0];
-  const message = `Best day to fish at ${name || 'this spot'} this week: ${dayName(d.date, i)}${w ? `, ${w.start}–${w.end}` : ''} (biting index ${d.score}, ${d.label.toLowerCase()}).\n`
-    + `Map: https://maps.google.com/?q=${latitude},${longitude}\n`
-    + `From Ocean Sentinel by UAEAngler: https://uaeangler.com/ocean-sentinel`;
+  const message = t('bite.share_message', {
+    spot: name || t('bite.this_spot'),
+    day: `${dayName(d.date, i)}${w ? `, ${w.start}–${w.end}` : ''}`,
+    score: d.score,
+    label: labelText(d.label).toLowerCase(),
+    map: `https://maps.google.com/?q=${latitude},${longitude}`,
+    app: 'https://uaeangler.com/ocean-sentinel',
+  });
   Share.share({ message }).catch(() => {});
 }
 
@@ -43,16 +56,16 @@ export default function BiteIndexCard({ latitude, longitude, name }) {
   if (failed) return null;
   return (
     <View style={s.card}>
-      <Text style={s.title}>◆ FISH BITING INDEX</Text>
+      <Text style={s.title}>◆ {t('bite.title')}</Text>
       {!days ? <ActivityIndicator color={C.accent} /> : days.map((d, i) => (
         <View key={d.date} style={s.row}>
           <Text style={s.day}>{dayName(d.date, i)}</Text>
           <View style={s.barWrap}><View style={[s.bar, { width: `${d.score}%`, backgroundColor: TONE[d.label] }]} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={s.score}>{d.score} · {d.label}</Text>
+            <Text style={s.score}>{d.score} · {labelText(d.label)}</Text>
             <Text style={s.detail}>
-              {d.best.length ? `Best ${d.best.slice(0, 2).map(w => `${w.start}–${w.end}`).join(', ')}` : d.unsafeHours > 12 ? 'Too windy or rough' : 'No standout window'}
-              {d.tides.high.length ? ` · High ${d.tides.high.join(', ')}` : ''}
+              {d.best.length ? t('bite.best', { times: d.best.slice(0, 2).map(w => `${w.start}–${w.end}`).join(', ') }) : d.unsafeHours > 12 ? t('bite.too_rough') : t('bite.no_window')}
+              {d.tides.high.length ? ` · ${t('bite.high_tide', { times: d.tides.high.join(', ') })}` : ''}
             </Text>
           </View>
         </View>
@@ -60,10 +73,10 @@ export default function BiteIndexCard({ latitude, longitude, name }) {
       {days && days.length > 0 && (
         <TouchableOpacity style={s.share} onPress={() => shareBestDay(days, name, latitude, longitude)} activeOpacity={0.85}>
           <Ionicons name="logo-whatsapp" size={16} color={C.accent} />
-          <Text style={s.shareText}>Tell your fishing group</Text>
+          <Text style={s.shareText}>{t('bite.share')}</Text>
         </TouchableOpacity>
       )}
-      <Text style={s.note}>From tide, moon, dawn and dusk, and pressure, cut for wind and waves. A guide, not a promise.</Text>
+      <Text style={s.note}>{t('bite.note')}</Text>
     </View>
   );
 }

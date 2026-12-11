@@ -8,6 +8,7 @@ import { MAPS_READY } from '../services/maps';
 import MapFallback from '../components/MapFallback';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import * as Location from 'expo-location';
+import { t, dirIcon } from '../i18n';
 
 const C = {
   bg: '#050e1f',
@@ -53,13 +54,13 @@ function bearingToCardinal(bearing) {
 }
 
 function formatETA(distanceKm, speedKmh) {
-  if (!distanceKm || distanceKm <= 0) return '0 min';
+  if (!distanceKm || distanceKm <= 0) return t('nav.eta_min', { m: 0 });
   const hours = distanceKm / speedKmh;
   const mins = Math.round(hours * 60);
-  if (mins < 60) return `${mins} min`;
+  if (mins < 60) return t('nav.eta_min', { m: mins });
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  return m > 0 ? t('nav.eta_hm', { h, m }) : t('nav.eta_h', { h });
 }
 
 export default function SpotNavigationScreen({ route, navigation }) {
@@ -88,7 +89,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (!mounted) return;
       if (status !== 'granted') {
-        setErrorMsg('Location permission denied. Enable GPS to use navigation.');
+        setErrorMsg(t('nav.permission_denied_gps'));
         setLoading(false);
         return;
       }
@@ -110,18 +111,18 @@ export default function SpotNavigationScreen({ route, navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color={C.text} />
+          <Ionicons name={dirIcon('arrow-back')} size={20} color={C.text} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.eyebrow}>// NAVIGATE</Text>
-          <Text style={styles.title} numberOfLines={1}>{spot?.name?.toUpperCase() ?? 'SPOT'}</Text>
+          <Text style={styles.eyebrow}>// {t('nav.navigate')}</Text>
+          <Text style={styles.title} numberOfLines={1}>{spot?.name?.toUpperCase() ?? t('nav.spot')}</Text>
         </View>
       </View>
 
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator color={C.accent} size="large" />
-          <Text style={styles.loadingText}>Acquiring GPS fix...</Text>
+          <Text style={styles.loadingText}>{t('nav.acquiring')}</Text>
         </View>
       ) : errorMsg ? (
         <View style={styles.center}>
@@ -137,12 +138,12 @@ export default function SpotNavigationScreen({ route, navigation }) {
                 await updatePosition();
                 intervalRef.current = setInterval(updatePosition, 3000);
               } else {
-                setErrorMsg('Location permission denied.');
+                setErrorMsg(t('nav.permission_denied'));
                 setLoading(false);
               }
             }}
           >
-            <Text style={styles.retryBtnText}>RETRY</Text>
+            <Text style={styles.retryBtnText}>{t('nav.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -170,7 +171,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
             <View style={styles.statsCol}>
               <View style={styles.statItem}>
                 <Ionicons name="pin-outline" size={16} color={C.blue} />
-                <Text style={styles.statLabel}>DISTANCE</Text>
+                <Text style={styles.statLabel}>{t('nav.distance')}</Text>
                 <Text style={styles.statValue}>
                   {distance != null ? `${distance.toFixed(2)} km` : '—'}
                 </Text>
@@ -178,7 +179,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
 
               <View style={styles.statItem}>
                 <Ionicons name="walk-outline" size={16} color={C.amber} />
-                <Text style={styles.statLabel}>WALKING ETA</Text>
+                <Text style={styles.statLabel}>{t('nav.walking')}</Text>
                 <Text style={styles.statValue}>
                   {distance != null ? formatETA(distance, 5) : '—'}
                 </Text>
@@ -186,7 +187,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
 
               <View style={styles.statItem}>
                 <Ionicons name="car-outline" size={16} color={C.accent} />
-                <Text style={styles.statLabel}>DRIVING ETA</Text>
+                <Text style={styles.statLabel}>{t('nav.driving')}</Text>
                 <Text style={styles.statValue}>
                   {distance != null ? formatETA(distance, 60) : '—'}
                 </Text>
@@ -198,7 +199,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
           <View style={styles.coordCard}>
             <View style={styles.coordItem}>
               <Ionicons name="locate" size={14} color={C.blue} />
-              <Text style={styles.coordLabel}>YOU</Text>
+              <Text style={styles.coordLabel}>{t('nav.you')}</Text>
               <Text style={styles.coordValue}>
                 {location?.latitude?.toFixed(5) ?? '—'}°N, {location?.longitude?.toFixed(5) ?? '—'}°E
               </Text>
@@ -206,7 +207,7 @@ export default function SpotNavigationScreen({ route, navigation }) {
             <View style={styles.coordDivider} />
             <View style={styles.coordItem}>
               <Ionicons name="flag" size={14} color={C.accent} />
-              <Text style={styles.coordLabel}>TARGET</Text>
+              <Text style={styles.coordLabel}>{t('nav.target')}</Text>
               <Text style={styles.coordValue}>
                 {target.latitude.toFixed(5)}°N, {target.longitude.toFixed(5)}°E
               </Text>

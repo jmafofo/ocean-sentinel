@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { topSpots, emirates } from '../data/topSpots';
+import { t, dirIcon } from '../i18n';
 
 const C = {
   bg: '#050e1f',
@@ -50,7 +51,7 @@ export default function SpotsScreen({ navigation }) {
           <Text style={styles.cardName}>{item.name}</Text>
           <Text style={styles.cardEmirate}>{item.emirate}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={C.dim} />
+        <Ionicons name={dirIcon('chevron-forward')} size={18} color={C.dim} />
       </View>
       <Text style={styles.cardDesc} numberOfLines={2}>{item.description}</Text>
       <View style={styles.speciesRow}>
@@ -70,15 +71,15 @@ export default function SpotsScreen({ navigation }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>FISHING SPOTS</Text>
-          <Text style={styles.subtitle}>{filtered.length} locations</Text>
+          <Text style={styles.title}>{t('spots.title')}</Text>
+          <Text style={styles.subtitle}>{t('spots.count', { n: filtered.length })}</Text>
         </View>
         <TouchableOpacity
           style={styles.headerBtn}
           onPress={() => navigation.navigate('Charters')}
         >
           <Ionicons name="boat" size={16} color={C.accent} />
-          <Text style={styles.headerBtnText}>Charters</Text>
+          <Text style={styles.headerBtnText}>{t('spots.charters')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -87,7 +88,7 @@ export default function SpotsScreen({ navigation }) {
         <Ionicons name="search" size={16} color={C.dim} style={{ marginRight: 8 }} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search spots, emirates, species..."
+          placeholder={t('spots.search')}
           placeholderTextColor={C.dim}
           value={query}
           onChangeText={setQuery}
@@ -111,7 +112,7 @@ export default function SpotsScreen({ navigation }) {
             style={[styles.filterPill, selectedEmirate === e && styles.filterPillActive]}
             onPress={() => setSelectedEmirate(e)}
           >
-            <Text style={[styles.filterText, selectedEmirate === e && styles.filterTextActive]}>{e}</Text>
+            <Text style={[styles.filterText, selectedEmirate === e && styles.filterTextActive]}>{e === 'All' ? t('common.all') : e}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -119,8 +120,8 @@ export default function SpotsScreen({ navigation }) {
       {filtered.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="location-outline" size={48} color={C.dim} />
-          <Text style={styles.emptyTitle}>No spots found</Text>
-          <Text style={styles.emptyText}>Try a different search or filter.</Text>
+          <Text style={styles.emptyTitle}>{t('spots.none')}</Text>
+          <Text style={styles.emptyText}>{t('spots.none_text')}</Text>
         </View>
       ) : (
         <FlatList

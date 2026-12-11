@@ -9,6 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import { getAllSightings, deleteSighting, formatTimestamp } from '../services/database';
 import { findSpecies } from '../data/species';
+import { t } from '../i18n';
 
 // Precomputed once at module load — O(1) lookup by speciesId during search/render
 
@@ -56,12 +57,12 @@ export default function HistoryScreen({ navigation }) {
 
   const confirmDelete = (id, name) => {
     Alert.alert(
-      'Delete Sighting',
-      `Remove ${name} from your diary?`,
+      t('history.delete_title'),
+      t('history.delete_confirm', { name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('history.delete'),
           style: 'destructive',
           onPress: async () => {
             await deleteSighting(id);
@@ -113,8 +114,8 @@ export default function HistoryScreen({ navigation }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       {/* ── Header ──────────────────────────────────── */}
       <View style={styles.header}>
-        <Text style={styles.title}>My Sightings</Text>
-        <Text style={styles.subtitle}>{sightings.length} recorded</Text>
+        <Text style={styles.title}>{t('history.title')}</Text>
+        <Text style={styles.subtitle}>{t('history.recorded', { n: sightings.length })}</Text>
       </View>
 
       {/* ── Search ──────────────────────────────────── */}
@@ -122,7 +123,7 @@ export default function HistoryScreen({ navigation }) {
         <Ionicons name="search-outline" size={16} color="#8ab4d4" style={{ marginRight: 8 }} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search species…"
+          placeholder={t('history.search_placeholder')}
           placeholderTextColor="#4a7fa8"
           value={search}
           onChangeText={onSearch}
@@ -147,12 +148,12 @@ export default function HistoryScreen({ navigation }) {
             <View style={styles.empty}>
               <Text style={styles.emptyEmoji}>{search ? '🔍' : '📋'}</Text>
               <Text style={styles.emptyTitle}>
-                {search ? 'No matches found' : 'No sightings yet'}
+                {search ? t('history.no_matches') : t('history.empty_title')}
               </Text>
               <Text style={styles.emptyText}>
                 {search
-                  ? `No fish matching "${search}"`
-                  : 'Use the Camera tab to identify and save your first fish sighting.'}
+                  ? t('history.no_fish_matching', { search })
+                  : t('history.empty_text')}
               </Text>
             </View>
           )

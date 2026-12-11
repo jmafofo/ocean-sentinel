@@ -16,6 +16,7 @@ import { uaeSpecies, findSpecies } from '../data/species';
 
 const SHOW_MOLECULAR = false;
 import AdBanner from '../components/AdBanner';
+import { t } from '../i18n';
 
 // ── Palette ───────────────────────────────────────────────────────────────────
 const C = {
@@ -157,13 +158,13 @@ export default function HomeScreen({ navigation }) {
         {/* ── HUD Header ───────────────────────────────────────────────── */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>// OCEAN SENTINEL</Text>
-            <Text style={styles.title}>FIELD<Text style={{ color: C.accent }}> SCANNER</Text></Text>
+            <Text style={styles.eyebrow}>// {t('home.eyebrow')}</Text>
+            <Text style={styles.title}>{t('home.title_field')}<Text style={{ color: C.accent }}> {t('home.title_scanner')}</Text></Text>
           </View>
           <View style={styles.statusPill}>
             <PulseDot color={aiReady ? C.accent : C.amber} />
             <Text style={[styles.statusText, { color: aiReady ? C.accent : C.amber }]}>
-              {aiReady ? 'AI READY' : 'LOADING'}
+              {aiReady ? t('home.ai_ready') : t('home.loading')}
             </Text>
           </View>
         </View>
@@ -171,7 +172,7 @@ export default function HomeScreen({ navigation }) {
         {/* ── Thin HUD divider ─────────────────────────────────────────── */}
         <View style={styles.hudBar}>
           <View style={styles.hudLine} />
-          <Text style={styles.hudLabel}>UAE WATERS ◆ ARABIAN GULF</Text>
+          <Text style={styles.hudLabel}>{t('home.hud_waters')}</Text>
           <View style={styles.hudLine} />
         </View>
 
@@ -192,8 +193,8 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           <View style={styles.scanText}>
-            <Text style={styles.scanTitle}>SCAN FISH</Text>
-            <Text style={styles.scanSub}>AI IDENTIFICATION  ◆  PREMIUM</Text>
+            <Text style={styles.scanTitle}>{t('home.scan_fish')}</Text>
+            <Text style={styles.scanSub}>{t('home.scan_sub')}</Text>
           </View>
 
           <View style={styles.scanArrow}>
@@ -203,23 +204,23 @@ export default function HomeScreen({ navigation }) {
 
         {/* ── Field Data ───────────────────────────────────────────────── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionLabel}>// FIELD_DATA</Text>
+          <Text style={styles.sectionLabel}>// {t('home.field_data')}</Text>
           <View style={styles.sectionLine} />
         </View>
 
         <View style={styles.statsRow}>
-          <DataCard value={stats.total}         label="SPECIMENS"  color={C.accent} icon="fish-outline" />
-          <DataCard value={stats.species}        label="SPECIES ID" color={C.blue}   icon="layers-outline" />
-          <DataCard value={uaeSpecies.length}   label="DATABASE"   color={C.amber}  icon="server-outline" />
+          <DataCard value={stats.total}         label={t('home.stat_specimens')}  color={C.accent} icon="fish-outline" />
+          <DataCard value={stats.species}        label={t('home.stat_species')} color={C.blue}   icon="layers-outline" />
+          <DataCard value={uaeSpecies.length}   label={t('home.stat_database')}   color={C.amber}  icon="server-outline" />
         </View>
 
         {/* ── Recent Captures ──────────────────────────────────────────── */}
         <View style={[styles.sectionHeader, { marginTop: 28 }]}>
-          <Text style={styles.sectionLabel}>// RECENT_CAPTURES</Text>
+          <Text style={styles.sectionLabel}>// {t('home.recent_captures')}</Text>
           <View style={styles.sectionLine} />
           {recents.length > 0 && (
             <TouchableOpacity onPress={() => navigation.navigate('History')} style={{ marginLeft: 10 }}>
-              <Text style={styles.seeAll}>ALL ›</Text>
+              <Text style={styles.seeAll}>{t('home.see_all')} ›</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -234,14 +235,14 @@ export default function HomeScreen({ navigation }) {
 
         {/* ── Advanced Tools ───────────────────────────────────────────── */}
         <View style={[styles.sectionHeader, { marginTop: 28 }]}>
-          <Text style={styles.sectionLabel}>// ADVANCED_TOOLS</Text>
+          <Text style={styles.sectionLabel}>// {t('home.advanced_tools')}</Text>
           <View style={styles.sectionLine} />
         </View>
 
         <View style={styles.toolsGrid}>
           <ToolCard
-            title="POLLUTION MONITOR"
-            sub="Analyze surface water for visible contamination indicators"
+            title={t('home.pollution_title')}
+            sub={t('home.pollution_sub')}
             icon="water-outline"
             iconBg="#0a2540"
             iconColor={C.blue}
@@ -250,8 +251,8 @@ export default function HomeScreen({ navigation }) {
           />
           {/* Molecular markers stay hidden until they run on real sequencing data, not samples. */}
           {SHOW_MOLECULAR && <ToolCard
-            title="MOLECULAR MARKERS"
-            sub="DNA barcode identification using marker panel analysis"
+            title={t('home.molecular_title')}
+            sub={t('home.molecular_sub')}
             icon="flask-outline"
             iconBg="#082518"
             iconColor={C.accent}
@@ -263,12 +264,12 @@ export default function HomeScreen({ navigation }) {
         {/* ── Field Protocol ───────────────────────────────────────────── */}
         <View style={styles.protocolCard}>
           <Brackets size={14} color={C.dim} thickness={1.5} />
-          <Text style={styles.protocolTitle}>◆ FIELD PROTOCOL</Text>
+          <Text style={styles.protocolTitle}>◆ {t('home.protocol_title')}</Text>
           {PROTOCOL.map((p, i) => (
             <View key={i} style={styles.protocolRow}>
               <Text style={styles.protocolNum}>{String(i + 1).padStart(2, '0')}</Text>
               <View style={styles.protocolDivider} />
-              <Text style={styles.protocolText}>{p}</Text>
+              <Text style={styles.protocolText}>{t(p)}</Text>
             </View>
           ))}
         </View>
@@ -355,18 +356,18 @@ function EmptyState() {
       <View style={styles.emptyOrb}>
         <Ionicons name="scan-outline" size={36} color={C.dim} />
       </View>
-      <Text style={styles.emptyTitle}>NO CAPTURES LOGGED</Text>
-      <Text style={styles.emptyText}>Tap Scan Fish above to identify your first catch and start your field record.</Text>
+      <Text style={styles.emptyTitle}>{t('home.empty_title')}</Text>
+      <Text style={styles.emptyText}>{t('home.empty_text')}</Text>
     </View>
   );
 }
 
-// ── Protocol steps ────────────────────────────────────────────────────────────
+// ── Protocol steps (phrase keys; translated at render time) ──────────────────
 const PROTOCOL = [
-  'Natural light gives best accuracy — avoid flash in dark conditions',
-  'Frame the entire fish including fins and caudal tail',
-  'For small specimens, approach within 30 cm and hold steady',
-  'App operates fully offline once AI model is cached',
+  'home.protocol_1',
+  'home.protocol_2',
+  'home.protocol_3',
+  'home.protocol_4',
 ];
 
 // ── Styles ────────────────────────────────────────────────────────────────────

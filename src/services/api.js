@@ -1,3 +1,4 @@
+import { getLanguage, t } from '../i18n';
 /**
  * UAE Angler API Service
  *
@@ -23,6 +24,8 @@ async function apiFetch(path, options = {}, retry = true) {
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    // The server answers AI requests (fish ID, assistant, pollution) in this language.
+    'X-App-Language': getLanguage(),
     ...options.headers,
   };
 
@@ -32,7 +35,7 @@ async function apiFetch(path, options = {}, retry = true) {
   } catch (networkErr) {
     // fetch() itself throws when there is no network connection
     console.warn(`[API] Network error on ${path}:`, networkErr.message);
-    throw new Error('No internet connection. Please check your network and try again.');
+    throw new Error(t('errors.no_internet'));
   }
 
   // Auto-refresh on 401 — all concurrent callers share one refresh attempt
@@ -73,7 +76,7 @@ export async function reportContent(targetType, targetId, category, reason) {
   });
   const body = await res.json().catch(() => ({}));
   if (res.status === 409) return { already: true };
-  if (!res.ok) throw new Error(body.error ?? 'Could not send the report');
+  if (!res.ok) throw new Error(body.error ?? t('errors.report_failed'));
   return body;
 }
 
@@ -81,7 +84,7 @@ export async function reportContent(targetType, targetId, category, reason) {
 export async function blockUser(userId) {
   const res = await apiFetch('/api/blocks', { method: 'POST', body: JSON.stringify({ user_id: userId }) });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? 'Could not block this member');
+  if (!res.ok) throw new Error(body.error ?? t('errors.block_failed'));
   return body;
 }
 
@@ -112,7 +115,7 @@ export async function getSpecies() {
 
   // Fetch fresh
   const res = await apiFetch('/api/species');
-  if (!res.ok) throw new Error('Could not load species list');
+  if (!res.ok) throw new Error(t('errors.species_list'));
   const { species, version } = await res.json();
 
   // Cache for offline use
@@ -175,7 +178,7 @@ export async function identifyFish(imageUri, location = null) {
       // switches on here as soon as payment is received.
       throw new Error('PREMIUM_REQUIRED');
     }
-    const msg = errBody.error ?? `Identification failed (HTTP ${res.status})`;
+    const msg = errBody.error ?? t('errors.identify_failed', { status: res.status });
     throw new Error(msg);
   }
 
@@ -207,13 +210,13 @@ export async function identifyFish(imageUri, location = null) {
   const confidenceNum = data.confidence_pct ?? CONFIDENCE_MAP[data.confidence] ?? 0.25;
   const unnamedSpecies = {
     id:                 data.unnamed_key,
-    name:               'Unidentified Species',
+    name:               t('species.unidentified'),
     scientificName:     'Species incertae sedis',
-    description:        data.reasoning ?? 'This species was not found in the UAE database and will be queued for expert review.',
+    description:        data.reasoning ?? t('species.unidentified_desc'),
     conservationStatus: 'Not Evaluated',
     dangerLevel:        'none',
-    edibility:          'Unknown',
-    habitat:            'Unknown',
+    edibility:          t('common.unknown'),
+    habitat:            t('common.unknown'),
     unnamed_key:        data.unnamed_key,
   };
 
@@ -263,7 +266,7 @@ export async function submitCatch(catchData) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to submit catch');
+    throw new Error(err.error ?? t('errors.submit_catch'));
   }
   return res.json();
 }
@@ -275,7 +278,7 @@ export async function fetchCatches({ limit = 50, offset = 0, status } = {}) {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (status) params.set('status', status);
   const res = await apiFetch(`/api/catches?${params}`);
-  if (!res.ok) throw new Error('Failed to fetch catches');
+  if (!res.ok) throw new Error(t('errors.load_catches'));
   return res.json();
 }
 
@@ -289,7 +292,7 @@ export async function updateCatch(id, updates) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to update catch');
+    throw new Error(err.error ?? t('errors.update_catch'));
   }
   return res.json();
 }
@@ -308,7 +311,7 @@ export async function fetchCommunitySightings({ bbox, species, since, limit = 50
 
   // Public endpoint — no auth needed, but include token if present for future use
   const res = await apiFetch(`/api/sightings/map?${params}`);
-  if (!res.ok) throw new Error('Failed to fetch community sightings');
+  if (!res.ok) throw new Error(t('errors.load_sightings'));
   return res.json(); // { sightings: [...], count: number }
 }
 
@@ -357,7 +360,7 @@ export async function fetchFeedPosts({ limit = 20, cursor } = {}) {
   const params = new URLSearchParams({ limit: String(limit), feed: 'following' });
   if (cursor) params.set('cursor', cursor);
   const res = await apiFetch(`/api/posts?${params}`);
-  if (!res.ok) throw new Error('Failed to fetch feed posts');
+  if (!res.ok) throw new Error(t('errors.load_posts'));
   return res.json();
 }
 
@@ -367,7 +370,7 @@ export async function fetchFeedPosts({ limit = 20, cursor } = {}) {
 export async function fetchPublicCatches({ limit = 20 } = {}) {
   const params = new URLSearchParams({ limit: String(limit), public: 'true' });
   const res = await apiFetch(`/api/catches?${params}`);
-  if (!res.ok) throw new Error('Failed to fetch public catches');
+  if (!res.ok) throw new Error(t('errors.load_catches'));
   return res.json();
 }
 
@@ -376,7 +379,7 @@ export async function fetchPublicCatches({ limit = 20 } = {}) {
  */
 export async function likePost(postId) {
   const res = await apiFetch(`/api/posts/${postId}/like`, { method: 'POST' });
-  if (!res.ok) throw new Error('Failed to like post');
+  if (!res.ok) throw new Error(t('errors.like'));
   return res.json();
 }
 
@@ -385,7 +388,7 @@ export async function likePost(postId) {
  */
 export async function unlikePost(postId) {
   const res = await apiFetch(`/api/posts/${postId}/like`, { method: 'DELETE' });
-  if (!res.ok) throw new Error('Failed to unlike post');
+  if (!res.ok) throw new Error(t('errors.like'));
   return res.json();
 }
 
@@ -394,7 +397,7 @@ export async function unlikePost(postId) {
  */
 export async function fetchPostComments(postId) {
   const res = await apiFetch(`/api/posts/${postId}/comments`);
-  if (!res.ok) throw new Error('Failed to fetch comments');
+  if (!res.ok) throw new Error(t('errors.load_comments'));
   return res.json();
 }
 
@@ -406,7 +409,7 @@ export async function addPostComment(postId, body) {
     method: 'POST',
     body: JSON.stringify({ body }),
   });
-  if (!res.ok) throw new Error('Failed to add comment');
+  if (!res.ok) throw new Error(t('errors.add_comment'));
   return res.json();
 }
 
@@ -418,7 +421,7 @@ export async function addPostComment(postId, body) {
 export async function fetchClubs({ filter = 'my' } = {}) {
   const params = new URLSearchParams({ filter });
   const res = await apiFetch(`/api/clubs?${params}`);
-  if (!res.ok) throw new Error('Failed to fetch clubs');
+  if (!res.ok) throw new Error(t('errors.load_clubs'));
   return res.json();
 }
 
@@ -427,7 +430,7 @@ export async function fetchClubs({ filter = 'my' } = {}) {
  */
 export async function fetchClub(slug) {
   const res = await apiFetch(`/api/clubs/${slug}`);
-  if (!res.ok) throw new Error('Failed to fetch club');
+  if (!res.ok) throw new Error(t('errors.load_club'));
   return res.json();
 }
 
@@ -441,7 +444,7 @@ export async function createClub({ name, description }) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to create club');
+    throw new Error(err.error ?? t('errors.create_club'));
   }
   return res.json();
 }
@@ -456,7 +459,7 @@ export async function inviteToClub(slug, username) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to invite');
+    throw new Error(err.error ?? t('errors.invite'));
   }
   return res.json();
 }
@@ -468,7 +471,7 @@ export async function joinClub(slug) {
   const res = await apiFetch(`/api/clubs/${slug}/join`, { method: 'POST' });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to join club');
+    throw new Error(err.error ?? t('errors.join_club'));
   }
   return res.json();
 }
@@ -478,7 +481,7 @@ export async function joinClub(slug) {
  */
 export async function fetchClubPosts(slug) {
   const res = await apiFetch(`/api/clubs/${slug}/posts`);
-  if (!res.ok) throw new Error('Failed to fetch club posts');
+  if (!res.ok) throw new Error(t('errors.load_club_posts'));
   return res.json();
 }
 
@@ -494,7 +497,7 @@ export async function rsvpToTrip(tripId, status) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error ?? 'Failed to RSVP');
+    throw new Error(err.error ?? t('errors.rsvp'));
   }
   return res.json();
 }
@@ -506,7 +509,7 @@ export async function rsvpToTrip(tripId, status) {
  */
 export async function fetchCharters() {
   const res = await apiFetch('/api/charters');
-  if (!res.ok) throw new Error('Failed to fetch charters');
+  if (!res.ok) throw new Error(t('errors.load_charters'));
   return res.json();
 }
 
@@ -515,7 +518,7 @@ export async function fetchCharters() {
  */
 export async function fetchCharter(slug) {
   const res = await apiFetch(`/api/charters/${slug}`);
-  if (!res.ok) throw new Error('Failed to fetch charter');
+  if (!res.ok) throw new Error(t('errors.load_charter'));
   return res.json();
 }
 
@@ -536,7 +539,7 @@ export async function setSpotAlert(spot, on) {
     : await apiFetch(`/api/spot-alerts?spot=${encodeURIComponent(spot.id)}`, { method: 'DELETE' });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? 'Could not change the alert.');
+    throw new Error(body.error ?? t('errors.alert_change'));
   }
 }
 

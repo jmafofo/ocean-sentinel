@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { t } from '../i18n';
 import {
   View, Text, TouchableOpacity, FlatList, StyleSheet,
   Image, ActivityIndicator, RefreshControl, ScrollView,
@@ -29,10 +30,10 @@ function formatTimeAgo(isoString) {
   const date = new Date(isoString);
   const now = new Date();
   const diff = Math.floor((now - date) / 1000);
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d`;
+  if (diff < 60) return t('time.just_now');
+  if (diff < 3600) return t('time.minutes', { n: Math.floor(diff / 60) });
+  if (diff < 86400) return t('time.hours', { n: Math.floor(diff / 3600) });
+  if (diff < 604800) return t('time.days', { n: Math.floor(diff / 86400) });
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
@@ -62,7 +63,7 @@ function PostCard({ post, onPress }) {
       <View style={styles.cardHeader}>
         <Avatar uri={post.profile?.avatar_url} name={post.profile?.display_name ?? post.profile?.username} size={36} />
         <View style={{ marginLeft: 10, flex: 1 }}>
-          <Text style={styles.cardAuthor}>{post.profile?.display_name ?? post.profile?.username ?? 'Angler'}</Text>
+          <Text style={styles.cardAuthor}>{post.profile?.display_name ?? post.profile?.username ?? t('common.angler')}</Text>
           <Text style={styles.cardTime}>{formatTimeAgo(post.created_at)}</Text>
         </View>
       </View>
@@ -101,13 +102,13 @@ function CatchCard({ catchItem, onPress }) {
   return (
     <TouchableOpacity style={styles.card} onPress={() => onPress(catchItem)} activeOpacity={0.9}>
       <View style={styles.cardHeader}>
-        <Avatar name={catchItem.angler_name ?? 'Angler'} size={36} />
+        <Avatar name={catchItem.angler_name ?? t('common.angler')} size={36} />
         <View style={{ marginLeft: 10, flex: 1 }}>
-          <Text style={styles.cardAuthor}>{catchItem.angler_name ?? 'Angler'}</Text>
+          <Text style={styles.cardAuthor}>{catchItem.angler_name ?? t('common.angler')}</Text>
           <Text style={styles.cardTime}>{formatTimeAgo(catchItem.created_at)}</Text>
         </View>
         <View style={styles.catchBadge}>
-          <Text style={styles.catchBadgeText}>CATCH</Text>
+          <Text style={styles.catchBadgeText}>{t('community.catch_badge')}</Text>
         </View>
       </View>
 
@@ -116,13 +117,13 @@ function CatchCard({ catchItem, onPress }) {
       )}
 
       <View style={{ paddingHorizontal: 14, paddingBottom: 14 }}>
-        <Text style={styles.catchSpecies}>{catchItem.species?.name ?? catchItem.species_name ?? 'Unknown Species'}</Text>
+        <Text style={styles.catchSpecies}>{catchItem.species?.name ?? catchItem.species_name ?? t('community.unknown_species')}</Text>
         <View style={styles.catchMetaRow}>
           {catchItem.weight_kg != null && (
-            <Text style={styles.catchMeta}>{catchItem.weight_kg} kg</Text>
+            <Text style={styles.catchMeta}>{t('common.kg', { n: catchItem.weight_kg })}</Text>
           )}
           {catchItem.length_cm != null && (
-            <Text style={styles.catchMeta}>{catchItem.length_cm} cm</Text>
+            <Text style={styles.catchMeta}>{t('common.cm', { n: catchItem.length_cm })}</Text>
           )}
           {catchItem.location_name && (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -161,7 +162,7 @@ export default function CommunityScreen({ navigation }) {
       setItems(merged);
     } catch (err) {
       console.error('Community feed error:', err);
-      setError(err.message ?? 'Failed to load feed');
+      setError(err.message ?? t('community.load_failed'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -188,15 +189,15 @@ export default function CommunityScreen({ navigation }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>COMMUNITY</Text>
-          <Text style={styles.subtitle}>{items.length} updates</Text>
+          <Text style={styles.title}>{t('community.title')}</Text>
+          <Text style={styles.subtitle}>{t('community.updates_count', { n: items.length })}</Text>
         </View>
         <TouchableOpacity
           style={styles.headerBtn}
           onPress={() => navigation.navigate('Clubs')}
         >
           <Ionicons name="boat" size={16} color={C.accent} />
-          <Text style={styles.headerBtnText}>Clubs</Text>
+          <Text style={styles.headerBtnText}>{t('community.clubs')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -209,14 +210,14 @@ export default function CommunityScreen({ navigation }) {
           <Ionicons name="alert-circle-outline" size={48} color="#ef5350" />
           <Text style={styles.emptyTitle}>{error}</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={loadFeed}>
-            <Text style={styles.retryBtnText}>RETRY</Text>
+            <Text style={styles.retryBtnText}>{t('common.retry_caps')}</Text>
           </TouchableOpacity>
         </View>
       ) : items.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="people-outline" size={56} color={C.dim} />
-          <Text style={styles.emptyTitle}>No activity yet</Text>
-          <Text style={styles.emptyText}>Follow anglers to see their posts.</Text>
+          <Text style={styles.emptyTitle}>{t('community.empty_title')}</Text>
+          <Text style={styles.emptyText}>{t('community.empty_text')}</Text>
         </View>
       ) : (
         <FlatList

@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '../i18n';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 
 /** Lets code outside screens (notification taps) open a screen. */
@@ -139,6 +140,7 @@ export default function AppNavigator({ onLogout }) {
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: false,
+          tabBarLabel: { Home: t('tabs.home'), Spots: t('tabs.spots'), Community: t('tabs.community'), Profile: t('tabs.profile') }[route.name] ?? route.name,
           tabBarActiveTintColor: THEME.accent,
           tabBarInactiveTintColor: THEME.subtext,
           tabBarStyle: {
@@ -183,6 +185,7 @@ export default function AppNavigator({ onLogout }) {
               </View>
             ),
             tabBarLabel: '',
+            tabBarAccessibilityLabel: t('tabs.camera'),
           }}
         />
         <Tab.Screen name="Community" component={CommunityStackNavigator} />

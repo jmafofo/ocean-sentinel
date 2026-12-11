@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { isLoggedIn, getUser } from '../services/auth';
 import { submitCatch } from '../services/api';
+import { t, dirIcon } from '../i18n';
 
 // ── Palette (matches HUD theme) ───────────────────────────────────────────────
 const C = {
@@ -117,16 +118,16 @@ export default function LogCatchScreen({ route, navigation }) {
 
   const handleSubmit = async () => {
     if (!loggedIn) {
-      Alert.alert('Sign In Required', 'Log in to your UAE Angler account to sync catches.', [
-        { text: 'Cancel' },
-        { text: 'Sign In', onPress: () => navigation.navigate('Home', { screen: 'Profile' }) },
+      Alert.alert(t('logCatch.sign_in_required_title'), t('logCatch.sign_in_required_msg'), [
+        { text: t('common.cancel') },
+        { text: t('logCatch.sign_in'), onPress: () => navigation.navigate('Home', { screen: 'Profile' }) },
       ]);
       return;
     }
     if (!videoValid) {
       Alert.alert(
-        'Invalid Video URL',
-        'Accepted platforms: YouTube, TikTok, Instagram, Facebook.\nExample: https://youtube.com/watch?v=…',
+        t('logCatch.invalid_video_title'),
+        t('logCatch.invalid_video_msg'),
       );
       return;
     }
@@ -152,9 +153,9 @@ export default function LogCatchScreen({ route, navigation }) {
       setSubmitted(true);
     } catch (err) {
       if (err.message === 'SESSION_EXPIRED') {
-        Alert.alert('Session Expired', 'Please sign in again to sync your catch.');
+        Alert.alert(t('logCatch.session_expired_title'), t('logCatch.session_expired_msg'));
       } else {
-        Alert.alert('Sync Failed', err.message ?? 'Could not upload catch. Check your connection.');
+        Alert.alert(t('logCatch.sync_failed_title'), err.message ?? t('logCatch.sync_failed_msg'));
       }
     } finally {
       setSubmitting(false);
@@ -178,9 +179,9 @@ export default function LogCatchScreen({ route, navigation }) {
           <View style={styles.successOrb}>
             <Ionicons name="checkmark" size={42} color={C.accent} />
           </View>
-          <Text style={styles.successTitle}>CATCH SYNCED</Text>
+          <Text style={styles.successTitle}>{t('logCatch.success_title')}</Text>
           <Text style={styles.successSub}>
-            Your catch is live on UAE Angler at
+            {t('logCatch.success_live_at')}
           </Text>
           <Text style={styles.successUrl}>
             uaeangler.com/creators/{user?.user_metadata?.username ?? '…'}
@@ -188,14 +189,14 @@ export default function LogCatchScreen({ route, navigation }) {
           {videoUrl ? (
             <View style={[styles.successYt, { backgroundColor: platformIcon.color + '18', borderColor: platformIcon.color + '44' }]}>
               <Ionicons name={platformIcon.icon} size={14} color={platformIcon.color} />
-              <Text style={[styles.successYtText, { color: platformIcon.color }]}>Video link attached to this catch</Text>
+              <Text style={[styles.successYtText, { color: platformIcon.color }]}>{t('logCatch.video_attached')}</Text>
             </View>
           ) : null}
           <TouchableOpacity style={styles.successBtn} onPress={() => navigation.popToTop()}>
-            <Text style={styles.successBtnText}>BACK TO HOME</Text>
+            <Text style={styles.successBtnText}>{t('logCatch.back_home')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.successBtnSecondary} onPress={() => navigation.goBack()}>
-            <Text style={styles.successBtnSecondaryText}>Log Another</Text>
+            <Text style={styles.successBtnSecondaryText}>{t('logCatch.log_another')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -210,18 +211,18 @@ export default function LogCatchScreen({ route, navigation }) {
           {/* ── Header ─────────────────────────────────────────────── */}
           <View style={styles.header}>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-              <Ionicons name="arrow-back" size={20} color={C.text} />
+              <Ionicons name={dirIcon('arrow-back')} size={20} color={C.text} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={styles.eyebrow}>// LOG_CATCH</Text>
-              <Text style={styles.title}>SYNC TO UAE ANGLER</Text>
+              <Text style={styles.eyebrow}>// {t('logCatch.eyebrow')}</Text>
+              <Text style={styles.title}>{t('logCatch.sync_title')}</Text>
             </View>
           </View>
 
           {/* ── Identified species card ─────────────────────────── */}
           <View style={styles.speciesCard}>
             <View style={styles.speciesCardLeft}>
-              <Text style={styles.speciesCardLabel}>IDENTIFIED SPECIES</Text>
+              <Text style={styles.speciesCardLabel}>{t('logCatch.identified_species')}</Text>
               <Text style={styles.speciesName}>{topResult?.species?.name ?? '—'}</Text>
               <Text style={styles.speciesSci}>{topResult?.species?.scientificName ?? ''}</Text>
             </View>
@@ -256,8 +257,8 @@ export default function LogCatchScreen({ route, navigation }) {
               onPress={() => navigation.navigate('Home', { screen: 'Profile' })}
             >
               <Ionicons name="person-circle-outline" size={18} color={C.amber} />
-              <Text style={styles.authBannerText}>Sign in to your UAE Angler account to sync catches</Text>
-              <Ionicons name="chevron-forward" size={14} color={C.amber} />
+              <Text style={styles.authBannerText}>{t('logCatch.auth_banner')}</Text>
+              <Ionicons name={dirIcon('chevron-forward')} size={14} color={C.amber} />
             </TouchableOpacity>
           )}
 
@@ -265,8 +266,8 @@ export default function LogCatchScreen({ route, navigation }) {
           <View style={[styles.ytCard, !videoValid && videoUrl.length > 0 && { borderColor: C.red + '88' }]}>
             <View style={styles.ytHeader}>
               <Ionicons name={platformIcon.icon} size={20} color={platformIcon.color} />
-              <Text style={styles.ytTitle}>Video Link</Text>
-              <Text style={styles.ytOptional}>optional</Text>
+              <Text style={styles.ytTitle}>{t('logCatch.video_link')}</Text>
+              <Text style={styles.ytOptional}>{t('logCatch.optional')}</Text>
             </View>
             <TextInput
               style={[styles.ytInput, !videoValid && videoUrl.length > 0 && { color: C.red }]}
@@ -279,34 +280,34 @@ export default function LogCatchScreen({ route, navigation }) {
               keyboardType="url"
             />
             {!videoValid && videoUrl.length > 0 && (
-              <Text style={styles.ytError}>Accepted: youtube.com · tiktok.com · instagram.com · facebook.com</Text>
+              <Text style={styles.ytError}>{t('logCatch.video_accepted')}</Text>
             )}
             <Text style={styles.ytHint}>
-              Paste a link to the video where this catch appears. Your catch will show the video on your creator profile.
+              {t('logCatch.video_hint')}
             </Text>
           </View>
 
           {/* ── Measurements ───────────────────────────────────── */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>// MEASUREMENTS</Text>
+            <Text style={styles.sectionLabel}>// {t('logCatch.section_measurements')}</Text>
             <View style={styles.row}>
-              <Field label="WEIGHT (kg)" icon="scale-outline" style={{ flex: 1 }}>
+              <Field label={t('logCatch.weight_kg')} icon="scale-outline" style={{ flex: 1 }}>
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   value={weightKg}
                   onChangeText={setWeightKg}
-                  placeholder="e.g. 2.4"
+                  placeholder={t('logCatch.weight_placeholder')}
                   placeholderTextColor={C.dim}
                   keyboardType="decimal-pad"
                 />
               </Field>
               <View style={{ width: 10 }} />
-              <Field label="LENGTH (cm)" icon="resize-outline" style={{ flex: 1 }}>
+              <Field label={t('logCatch.length_cm')} icon="resize-outline" style={{ flex: 1 }}>
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   value={lengthCm}
                   onChangeText={setLengthCm}
-                  placeholder="e.g. 45"
+                  placeholder={t('logCatch.length_placeholder')}
                   placeholderTextColor={C.dim}
                   keyboardType="decimal-pad"
                 />
@@ -316,13 +317,13 @@ export default function LogCatchScreen({ route, navigation }) {
 
           {/* ── Spot info ───────────────────────────────────────── */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>// LOCATION</Text>
-            <Field label="SPOT NAME" icon="location-outline">
+            <Text style={styles.sectionLabel}>// {t('logCatch.section_location')}</Text>
+            <Field label={t('logCatch.spot_name')} icon="location-outline">
               <TextInput
                 style={styles.input}
                 value={locationName}
                 onChangeText={setLocationName}
-                placeholder="e.g. Hameem Beach, Al Aryam Island"
+                placeholder={t('logCatch.spot_placeholder')}
                 placeholderTextColor={C.dim}
               />
             </Field>
@@ -330,24 +331,24 @@ export default function LogCatchScreen({ route, navigation }) {
 
           {/* ── Technique ───────────────────────────────────────── */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>// TECHNIQUE</Text>
+            <Text style={styles.sectionLabel}>// {t('logCatch.section_technique')}</Text>
             <View style={styles.row}>
-              <Field label="BAIT / LURE" icon="fish-outline">
+              <Field label={t('logCatch.bait')} icon="fish-outline">
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   value={bait}
                   onChangeText={setBait}
-                  placeholder="e.g. squid, crab"
+                  placeholder={t('logCatch.bait_placeholder')}
                   placeholderTextColor={C.dim}
                 />
               </Field>
               <View style={{ width: 10 }} />
-              <Field label="METHOD" icon="settings-outline">
+              <Field label={t('logCatch.method')} icon="settings-outline">
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   value={technique}
                   onChangeText={setTechnique}
-                  placeholder="e.g. bottom rig"
+                  placeholder={t('logCatch.method_placeholder')}
                   placeholderTextColor={C.dim}
                 />
               </Field>
@@ -356,12 +357,12 @@ export default function LogCatchScreen({ route, navigation }) {
 
           {/* ── Notes ───────────────────────────────────────────── */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>// NOTES</Text>
+            <Text style={styles.sectionLabel}>// {t('logCatch.section_notes')}</Text>
             <TextInput
               style={[styles.input, styles.notesInput]}
               value={notes}
               onChangeText={setNotes}
-              placeholder="Tide, conditions, time of day..."
+              placeholder={t('logCatch.notes_placeholder')}
               placeholderTextColor={C.dim}
               multiline
               numberOfLines={3}
@@ -371,8 +372,8 @@ export default function LogCatchScreen({ route, navigation }) {
           {/* ── Public toggle ───────────────────────────────────── */}
           <View style={styles.toggleRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.toggleLabel}>Show on public profile</Text>
-              <Text style={styles.toggleSub}>Visible on your UAE Angler creator page</Text>
+              <Text style={styles.toggleLabel}>{t('logCatch.public_label')}</Text>
+              <Text style={styles.toggleSub}>{t('logCatch.public_sub')}</Text>
             </View>
             <Switch
               value={isPublic}
@@ -395,7 +396,7 @@ export default function LogCatchScreen({ route, navigation }) {
               <>
                 <Ionicons name="cloud-upload-outline" size={18} color={loggedIn ? C.bg : C.sub} />
                 <Text style={[styles.submitBtnText, !loggedIn && { color: C.sub }]}>
-                  {loggedIn ? 'SYNC TO UAE ANGLER' : 'SIGN IN TO SYNC'}
+                  {loggedIn ? t('logCatch.sync_title') : t('logCatch.sign_in_to_sync')}
                 </Text>
               </>
             )}

@@ -10,6 +10,7 @@ import MapFallback from '../components/MapFallback';
 import MapView, { Marker, Callout } from 'react-native-maps';
 
 import { getSightingsWithLocation, formatTimestamp } from '../services/database';
+import { t } from '../i18n';
 
 export default function MapScreen() {
   const [sightings, setSightings] = useState([]);
@@ -56,9 +57,9 @@ export default function MapScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Sightings Map</Text>
+        <Text style={styles.title}>{t('map.title')}</Text>
         <Text style={styles.subtitle}>
-          {sightings.length} location{sightings.length !== 1 ? 's' : ''} logged
+          {sightings.length === 1 ? t('map.locations_one') : t('map.locations_many', { n: sightings.length })}
         </Text>
       </View>
 
@@ -69,9 +70,9 @@ export default function MapScreen() {
       ) : sightings.length === 0 ? (
         <View style={styles.center}>
           <Ionicons name="location-outline" size={56} color="#8ab4d4" />
-          <Text style={styles.emptyTitle}>No location data yet</Text>
+          <Text style={styles.emptyTitle}>{t('map.empty_title')}</Text>
           <Text style={styles.emptyText}>
-            Identify fish with location services enabled to see your sightings here.
+            {t('map.empty_text')}
           </Text>
         </View>
       ) : !MAPS_READY ? (
@@ -92,7 +93,7 @@ export default function MapScreen() {
                 <View style={styles.callout}>
                   <Text style={styles.calloutName}>{s.speciesName}</Text>
                   <Text style={styles.calloutConf}>
-                    Confidence: {Math.round(s.confidence * 100)}%
+                    {t('map.confidence', { pct: Math.round(s.confidence * 100) })}
                   </Text>
                   <Text style={styles.calloutTime}>
                     {formatTimestamp(s.timestamp)}

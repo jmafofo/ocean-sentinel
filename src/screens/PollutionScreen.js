@@ -12,6 +12,7 @@ import * as Location from 'expo-location';
 
 import { analyzePollution, getPollutionSeverityColor } from '../services/pollutionDetector';
 import { getMarineWeather } from '../services/weatherService';
+import { t, dirIcon } from '../i18n';
 
 const THEME = {
   background: '#0a1628',
@@ -35,7 +36,7 @@ export default function PollutionScreen({ navigation }) {
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Camera roll permissions are required to select images.');
+      Alert.alert(t('pollution.permission_needed'), t('pollution.gallery_permission'));
       return;
     }
 
@@ -51,7 +52,7 @@ export default function PollutionScreen({ navigation }) {
         setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
         setResults(null);
       } catch (err) {
-        Alert.alert('Photo not usable', err.message);
+        Alert.alert(t('pollution.photo_not_usable'), err.message);
       }
     }
   };
@@ -59,7 +60,7 @@ export default function PollutionScreen({ navigation }) {
   const takePhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Camera permissions are required to take photos.');
+      Alert.alert(t('pollution.permission_needed'), t('pollution.camera_permission'));
       return;
     }
 
@@ -74,7 +75,7 @@ export default function PollutionScreen({ navigation }) {
         setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
         setResults(null);
       } catch (err) {
-        Alert.alert('Photo not usable', err.message);
+        Alert.alert(t('pollution.photo_not_usable'), err.message);
       }
     }
   };
@@ -106,7 +107,7 @@ export default function PollutionScreen({ navigation }) {
 
     } catch (error) {
       if (error?.message === PREMIUM_MESSAGE) showPremiumNeeded();
-      else Alert.alert('Analysis Error', error?.message || 'Failed to analyze the image. Please try again.');
+      else Alert.alert(t('pollution.analysis_error_title'), error?.message || t('pollution.analysis_error_msg'));
       console.error('Analysis error:', error);
     } finally {
       setAnalyzing(false);
@@ -132,31 +133,31 @@ export default function PollutionScreen({ navigation }) {
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Ionicons name="arrow-back" size={24} color={THEME.text} />
+            <Ionicons name={dirIcon('arrow-back')} size={24} color={THEME.text} />
           </TouchableOpacity>
-          <Text style={styles.title}>Pollution Monitor</Text>
+          <Text style={styles.title}>{t('pollution.title')}</Text>
           <View style={{ width: 40 }} />
         </View>
 
         {/* Image Selection */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Water Sample</Text>
+          <Text style={styles.sectionTitle}>{t('pollution.water_sample')}</Text>
           <Text style={styles.sectionSubtitle}>
-            Take a photo of the water surface to analyze for pollution indicators
+            {t('pollution.water_sample_sub')}
           </Text>
 
           {!image ? (
             <View style={styles.imagePlaceholder}>
               <Ionicons name="camera" size={48} color={THEME.subtext} />
-              <Text style={styles.placeholderText}>No image selected</Text>
+              <Text style={styles.placeholderText}>{t('pollution.no_image')}</Text>
               <View style={styles.buttonRow}>
                 <TouchableOpacity style={styles.button} onPress={takePhoto}>
                   <Ionicons name="camera" size={20} color={THEME.text} />
-                  <Text style={styles.buttonText}>Take Photo</Text>
+                  <Text style={styles.buttonText}>{t('pollution.take_photo')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.button} onPress={pickImage}>
                   <Ionicons name="images" size={20} color={THEME.text} />
-                  <Text style={styles.buttonText}>From Gallery</Text>
+                  <Text style={styles.buttonText}>{t('pollution.from_gallery')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -169,7 +170,7 @@ export default function PollutionScreen({ navigation }) {
                   onPress={() => setImage(null)}
                 >
                   <Ionicons name="close" size={20} color={THEME.text} />
-                  <Text style={styles.changeButtonText}>Change</Text>
+                  <Text style={styles.changeButtonText}>{t('pollution.change')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -180,7 +181,7 @@ export default function PollutionScreen({ navigation }) {
         {image && !analyzing && (
           <TouchableOpacity style={styles.analyzeButton} onPress={analyzeImage}>
             <Ionicons name="analytics" size={20} color={THEME.background} />
-            <Text style={styles.analyzeButtonText}>Analyze Pollution</Text>
+            <Text style={styles.analyzeButtonText}>{t('pollution.analyze')}</Text>
           </TouchableOpacity>
         )}
 
@@ -188,7 +189,7 @@ export default function PollutionScreen({ navigation }) {
         {analyzing && (
           <View style={styles.analyzingContainer}>
             <ActivityIndicator size="large" color={THEME.accent} />
-            <Text style={styles.analyzingText}>Analyzing water quality...</Text>
+            <Text style={styles.analyzingText}>{t('pollution.analyzing')}</Text>
           </View>
         )}
 
@@ -196,18 +197,18 @@ export default function PollutionScreen({ navigation }) {
         {results && (
           <View style={styles.resultsContainer}>
             <View style={styles.overallScore}>
-              <Text style={styles.scoreLabel}>Pollution Level</Text>
+              <Text style={styles.scoreLabel}>{t('pollution.level')}</Text>
               <Text style={[styles.scoreValue, { color: getPollutionSeverityColor(results.overallScore >= 0.8 ? 'high' : results.overallScore >= 0.5 ? 'medium' : 'low') }]}>
                 {getSeverityIcon(results.overallScore >= 0.8 ? 'high' : results.overallScore >= 0.5 ? 'medium' : 'low')}
                 {' '}
-                {results.overallScore >= 0.8 ? 'High' : results.overallScore >= 0.5 ? 'Medium' : 'Low'}
+                {results.overallScore >= 0.8 ? t('pollution.level_high') : results.overallScore >= 0.5 ? t('pollution.level_medium') : t('pollution.level_low')}
               </Text>
               <Text style={styles.scorePercent}>{Math.round(results.overallScore * 100)}%</Text>
             </View>
 
             {results.pollutants.length > 0 && (
               <View style={styles.pollutantsList}>
-                <Text style={styles.pollutantsTitle}>Detected Pollutants</Text>
+                <Text style={styles.pollutantsTitle}>{t('pollution.detected')}</Text>
                 {results.pollutants.map((pollutant, index) => (
                   <View key={index} style={styles.pollutantItem}>
                     <View style={styles.pollutantHeader}>
@@ -227,7 +228,7 @@ export default function PollutionScreen({ navigation }) {
 
             {results.recommendations.length > 0 && (
               <View style={styles.recommendationsList}>
-                <Text style={styles.recommendationsTitle}>Recommendations</Text>
+                <Text style={styles.recommendationsTitle}>{t('pollution.recommendations')}</Text>
                 {results.recommendations.map((rec, index) => (
                   <View key={index} style={styles.recommendationItem}>
                     <View style={[styles.urgencyIndicator, {
@@ -248,28 +249,28 @@ export default function PollutionScreen({ navigation }) {
         {/* Weather Info */}
         {weatherData && (
           <View style={styles.weatherContainer}>
-            <Text style={styles.weatherTitle}>Current Conditions</Text>
+            <Text style={styles.weatherTitle}>{t('pollution.current_conditions')}</Text>
             <View style={styles.weatherGrid}>
               <View style={styles.weatherItem}>
                 <Ionicons name="thermometer" size={24} color={THEME.accent} />
                 <Text style={styles.weatherValue}>
                   {Math.round(weatherData.weather?.temperature || 20)}°C
                 </Text>
-                <Text style={styles.weatherLabel}>Water Temp</Text>
+                <Text style={styles.weatherLabel}>{t('pollution.water_temp')}</Text>
               </View>
               <View style={styles.weatherItem}>
                 <Ionicons name="water" size={24} color={THEME.accent} />
                 <Text style={styles.weatherValue}>
                   {weatherData.marine?.waveHeight?.toFixed(1) || '1.2'}m
                 </Text>
-                <Text style={styles.weatherLabel}>Wave Height</Text>
+                <Text style={styles.weatherLabel}>{t('pollution.wave_height')}</Text>
               </View>
               <View style={styles.weatherItem}>
                 <Ionicons name="speedometer" size={24} color={THEME.accent} />
                 <Text style={styles.weatherValue}>
                   {Math.round(weatherData.weather?.windSpeed || 5)} kt
                 </Text>
-                <Text style={styles.weatherLabel}>Wind Speed</Text>
+                <Text style={styles.weatherLabel}>{t('pollution.wind_speed')}</Text>
               </View>
             </View>
           </View>
