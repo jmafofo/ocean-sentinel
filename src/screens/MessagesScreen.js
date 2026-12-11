@@ -12,6 +12,16 @@ import { isLoggedIn } from '../services/auth';
 import { fetchConversations, fetchConnections, answerConnection } from '../services/api';
 import { t, dirIcon } from '../i18n';
 import { chatC as C, timeLabel } from './chatShared';
+import { previewText } from './chatCards';
+
+/** "You: …", "Ali: …" in groups, or just the text. */
+function preview(item) {
+  const m = item.last_message;
+  if (!m) return item.type === 'group' ? t('chat.group') : t('chat.direct');
+  const line = previewText(m.kind, m.text);
+  if (m.mine) return `${t('chat2.you')}: ${line}`;
+  return item.type === 'group' && m.sender ? `${m.sender}: ${line}` : line;
+}
 
 export default function MessagesScreen({ navigation }) {
   const [list, setList] = useState(null);
@@ -78,6 +88,11 @@ export default function MessagesScreen({ navigation }) {
         </TouchableOpacity>
         <Text style={s.title}>{t('chat.title')}</Text>
         {signedIn && (
+          <TouchableOpacity style={[s.newBtn, { marginRight: 8 }]} onPress={() => navigation.navigate('DiscoverGroups')} accessibilityRole="button" accessibilityLabel={t('chat2.find_groups')}>
+            <Ionicons name="compass-outline" size={16} color={C.accent} />
+          </TouchableOpacity>
+        )}
+        {signedIn && (
           <TouchableOpacity style={s.newBtn} onPress={() => navigation.navigate('NewChat')} accessibilityRole="button">
             <Ionicons name="create-outline" size={16} color={C.accent} />
             <Text style={s.newText}>{t('chat.new')}</Text>
@@ -107,6 +122,9 @@ export default function MessagesScreen({ navigation }) {
               <TouchableOpacity style={s.primary} onPress={() => navigation.navigate('NewChat')}>
                 <Text style={s.primaryText}>{t('chat.start_first')}</Text>
               </TouchableOpacity>
+              <TouchableOpacity style={s.secondary} onPress={() => navigation.navigate('DiscoverGroups')}>
+                <Text style={s.secondaryText}>{t('chat2.find_groups')}</Text>
+              </TouchableOpacity>
             </View>
           }
           renderItem={({ item }) => (
@@ -115,12 +133,12 @@ export default function MessagesScreen({ navigation }) {
                 <Ionicons name={item.type === 'group' ? 'people' : 'person'} size={20} color={item.type === 'group' ? C.amber : C.accent} />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={[s.name, item.unread && s.nameUnread]} numberOfLines={1}>{item.display_name}</Text>
-                <Text style={s.sub}>{item.type === 'group' ? t('chat.group') : t('chat.direct')}</Text>
+                <Text style={[s.name, item.unread && s.nameUnread]} numberOfLines={1}>{item.display_name}{item.muted ? '  🔕' : ''}</Text>
+                <Text style={[s.sub, item.unread && s.subUnread]} numberOfLines={1}>{preview(item)}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
                 <Text style={s.time}>{timeLabel(item.last_message_at)}</Text>
-                {item.unread && <View style={s.dot} />}
+                {item.unread && <View style={[s.dot, item.muted && { backgroundColor: C.sub }]} />}
               </View>
             </TouchableOpacity>
           )}
@@ -142,6 +160,9 @@ const s = StyleSheet.create({
   emptyText: { color: C.sub, fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: 'center' },
   primary: { backgroundColor: C.accent, borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12, marginTop: 18 },
   primaryText: { color: C.bg, fontWeight: '900', fontSize: 14 },
+  secondary: { borderRadius: 12, borderWidth: 1, borderColor: C.accent + '66', paddingHorizontal: 20, paddingVertical: 11, marginTop: 10 },
+  secondaryText: { color: C.accent, fontWeight: '800', fontSize: 14 },
+  subUnread: { color: C.text },
   error: { color: C.red, textAlign: 'center', margin: 12 },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.accent + '55', alignItems: 'center', justifyContent: 'center' },

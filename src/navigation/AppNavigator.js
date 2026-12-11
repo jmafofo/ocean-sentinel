@@ -30,6 +30,8 @@ import AddSpotScreen from '../screens/AddSpotScreen';
 import MessagesScreen from '../screens/MessagesScreen';
 import ChatScreen from '../screens/ChatScreen';
 import NewChatScreen from '../screens/NewChatScreen';
+import GroupInfoScreen from '../screens/GroupInfoScreen';
+import DiscoverGroupsScreen from '../screens/DiscoverGroupsScreen';
 import ChartersScreen from '../screens/ChartersScreen';
 
 const Tab = createBottomTabNavigator();
@@ -95,6 +97,8 @@ function CommunityStackNavigator() {
       <CommunityStack.Screen name="Messages" component={MessagesScreen} />
       <CommunityStack.Screen name="Chat" component={ChatScreen} />
       <CommunityStack.Screen name="NewChat" component={NewChatScreen} />
+      <CommunityStack.Screen name="GroupInfo" component={GroupInfoScreen} />
+      <CommunityStack.Screen name="DiscoverGroups" component={DiscoverGroupsScreen} />
     </CommunityStack.Navigator>
   );
 }

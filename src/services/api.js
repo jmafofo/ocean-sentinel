@@ -683,7 +683,16 @@ export async function fetchConversations() {
 }
 
 export const fetchMessages = async (id) => (await chatJson(`/api/conversations/${id}/messages`)).messages ?? [];
-export const sendMessage = async (id, text) => (await chatJson(`/api/conversations/${id}/messages`, { method: 'POST', body: JSON.stringify({ body: text }) })).message;
+/** The 100 messages before a time: { messages, more }. */
+export const fetchOlderMessages = (id, beforeIso) => chatJson(`/api/conversations/${id}/messages?before=${encodeURIComponent(beforeIso)}`);
+/**
+ * Sends text, or a card: { kind: 'photo'|'spot'|'location'|'plan'|'poll', body?, attachment }.
+ * replyTo answers a message.
+ */
+export async function sendMessage(id, content, replyTo) {
+  const payload = typeof content === 'string' ? { body: content } : content;
+  return (await chatJson(`/api/conversations/${id}/messages`, { method: 'POST', body: JSON.stringify({ ...payload, ...(replyTo ? { reply_to: replyTo } : {}) }) })).message;
+}
 export const deleteMessage = (id, messageId) => chatJson(`/api/conversations/${id}/messages/${messageId}`, { method: 'DELETE' });
 export const markConversationRead = (id) => apiFetch(`/api/conversations/${id}/read`, { method: 'POST' }).catch(() => {});
 export const fetchConversationMembers = async (id) => (await chatJson(`/api/conversations/${id}/members`)).members ?? [];
@@ -729,3 +738,31 @@ export async function requestConnection({ userId, username, note }) {
 
 /** accept | decline (asked), cancel (asked by me), remove (connected). */
 export const answerConnection = (id, action) => chatJson(`/api/connections/${id}`, { method: 'POST', body: JSON.stringify({ action }) });
+
+// ── Chat cards, reactions, groups ──────────────────────────────
+
+/** Uploads a chat photo (shrunk, location data removed); returns the path for a photo message. */
+export async function uploadChatPhoto(conversationId, uri) {
+  const res = await postForm(`/api/conversations/${conversationId}/photo`, await photoForm(uri));
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? t('chat.failed'));
+  return body.path;
+}
+export const reactToMessage = async (id, messageId, emoji) => (await chatJson(`/api/conversations/${id}/messages/${messageId}/react`, { method: 'POST', body: JSON.stringify({ emoji }) })).reactions;
+/** Plans: going | maybe | no. Polls: option number. The same answer again takes it back. */
+export const respondToMessage = async (id, messageId, choice) => (await chatJson(`/api/conversations/${id}/messages/${messageId}/respond`, { method: 'POST', body: JSON.stringify({ choice }) })).responses;
+/** hours: 8, 168, -1 (until turned back on) or 0 (unmute). */
+export const muteChat = (id, hours) => chatJson(`/api/conversations/${id}/mute`, { method: 'POST', body: JSON.stringify({ hours }) });
+export const fetchChatSettings = (id) => chatJson(`/api/conversations/${id}/settings`);
+export const updateChatSettings = (id, patch) => chatJson(`/api/conversations/${id}/settings`, { method: 'PATCH', body: JSON.stringify(patch) });
+/** Joins a group by invite code/link ({ code }) or a public group ({ id }). Resolves to { id, name }. */
+export async function joinGroup(args) {
+  try { return await chatJson('/api/conversations/join', { method: 'POST', body: JSON.stringify(args) }); }
+  catch (err) {
+    if (err.status === 404 || err.status === 400) throw new Error(t('chat2.invite_invalid'));
+    if (err.status === 409) throw new Error(t('chat2.group_full'));
+    throw err;
+  }
+}
+export const fetchPublicGroups = async (emirate) => (await chatJson(`/api/conversations/public${emirate ? `?emirate=${emirate}` : ''}`)).groups ?? [];
+export const inviteLink = (code) => `${API_BASE}/community/messages?join=${code}`;
