@@ -27,6 +27,9 @@ import SpotsScreen from '../screens/SpotsScreen';
 import SpotDetailScreen from '../screens/SpotDetailScreen';
 import SpotNavigationScreen from '../screens/SpotNavigationScreen';
 import AddSpotScreen from '../screens/AddSpotScreen';
+import MessagesScreen from '../screens/MessagesScreen';
+import ChatScreen from '../screens/ChatScreen';
+import NewChatScreen from '../screens/NewChatScreen';
 import ChartersScreen from '../screens/ChartersScreen';
 
 const Tab = createBottomTabNavigator();
@@ -89,6 +92,9 @@ function CommunityStackNavigator() {
       <CommunityStack.Screen name="PostDetail" component={PostDetailScreen} />
       <CommunityStack.Screen name="Clubs" component={ClubsScreen} />
       <CommunityStack.Screen name="ClubDetail" component={ClubDetailScreen} />
+      <CommunityStack.Screen name="Messages" component={MessagesScreen} />
+      <CommunityStack.Screen name="Chat" component={ChatScreen} />
+      <CommunityStack.Screen name="NewChat" component={NewChatScreen} />
     </CommunityStack.Navigator>
   );
 }

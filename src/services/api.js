@@ -658,3 +658,48 @@ export async function fetchMySpotSuggestions() {
   const body = await res.json().catch(() => ({}));
   return body.contributions ?? [];
 }
+
+// ── Chat (direct and group messages, shared with uaeangler.com) ───────────────
+
+async function chatJson(path, options) {
+  const res = await apiFetch(path, options);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? t('chat.failed'));
+  return body;
+}
+
+/** The angler's conversations, newest first, each with unread state. */
+export async function fetchConversations() {
+  const body = await chatJson('/api/conversations/list');
+  return (body.conversations ?? []).map(c => ({
+    ...c,
+    unread: !!c.last_message_at && (!c.my_last_read_at || c.last_message_at > c.my_last_read_at),
+  }));
+}
+
+export const fetchMessages = async (id) => (await chatJson(`/api/conversations/${id}/messages`)).messages ?? [];
+export const sendMessage = async (id, text) => (await chatJson(`/api/conversations/${id}/messages`, { method: 'POST', body: JSON.stringify({ body: text }) })).message;
+export const deleteMessage = (id, messageId) => chatJson(`/api/conversations/${id}/messages/${messageId}`, { method: 'DELETE' });
+export const markConversationRead = (id) => apiFetch(`/api/conversations/${id}/read`, { method: 'POST' }).catch(() => {});
+export const fetchConversationMembers = async (id) => (await chatJson(`/api/conversations/${id}/members`)).members ?? [];
+export const leaveConversation = (id) => chatJson(`/api/conversations/${id}`, { method: 'DELETE' });
+export const addGroupMembers = (id, usernames) => chatJson(`/api/conversations/${id}/members`, { method: 'POST', body: JSON.stringify({ member_usernames: usernames }) });
+
+/** Opens (or starts) a direct chat; pass { userId } or { username }. Resolves to the conversation id. */
+export async function openDirectChat({ userId, username }) {
+  const body = await chatJson('/api/conversations/dm', { method: 'POST', body: JSON.stringify(userId ? { user_id: userId } : { username }) });
+  return body.id;
+}
+
+/** Starts a group chat with members chosen by username. Resolves to the conversation id. */
+export async function createGroupChat(name, usernames) {
+  const body = await chatJson('/api/conversations/group', { method: 'POST', body: JSON.stringify({ name, member_usernames: usernames }) });
+  return body.conversation?.id ?? body.id ?? body.conversation_id;
+}
+
+/** Members by name or username (at least 2 letters). */
+export async function searchMembers(q) {
+  if (!q || q.trim().length < 2) return [];
+  const body = await chatJson(`/api/users/search?q=${encodeURIComponent(q.trim())}&limit=15`);
+  return body.users ?? [];
+}

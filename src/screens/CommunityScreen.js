@@ -7,6 +7,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import { isLoggedIn } from '../services/auth';
+import { fetchConversations } from '../services/api';
 
 import {
   fetchFeedPosts, fetchPublicCatches, fetchBlockedIds,
@@ -170,6 +172,11 @@ export default function CommunityScreen({ navigation }) {
   }, []);
 
   useFocusEffect(useCallback(() => { loadFeed(); }, [loadFeed]));
+  // A dot on Messages when a chat has something new.
+  const [unread, setUnread] = useState(false);
+  useFocusEffect(useCallback(() => {
+    isLoggedIn().then(ok => ok ? fetchConversations().then(l => setUnread(l.some(c => c.unread))) : setUnread(false)).catch(() => {});
+  }, []));
 
   const onRefresh = () => { setRefreshing(true); loadFeed(); };
 
@@ -192,6 +199,16 @@ export default function CommunityScreen({ navigation }) {
           <Text style={styles.title}>{t('community.title')}</Text>
           <Text style={styles.subtitle}>{t('community.updates_count', { n: items.length })}</Text>
         </View>
+        <TouchableOpacity
+          style={[styles.headerBtn, { marginRight: 8 }]}
+          onPress={() => navigation.navigate('Messages')}
+          accessibilityRole="button"
+          accessibilityLabel={unread ? t('chat.title_unread') : t('chat.title')}
+        >
+          <Ionicons name="chatbubbles" size={16} color={C.accent} />
+          <Text style={styles.headerBtnText}>{t('chat.title')}</Text>
+          {unread && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#ef5350', marginLeft: 2 }} />}
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.headerBtn}
           onPress={() => navigation.navigate('Clubs')}

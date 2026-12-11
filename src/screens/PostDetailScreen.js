@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
-  likePost, unlikePost, fetchPostComments, addPostComment, reportContent, blockUser, fetchBlockedIds,
+  likePost, unlikePost, fetchPostComments, addPostComment, reportContent, blockUser, fetchBlockedIds, openDirectChat,
 } from '../services/api';
 
 const C = {
@@ -155,6 +155,12 @@ export default function PostDetailScreen({ route, navigation }) {
   };
   const postMenu = () => Alert.alert(t('post.menu_title'), undefined, [
     { text: t('post.report_post'), onPress: () => askReport('post', post.id) },
+    ...(post?.user_id ? [{ text: t('chat.message_person', { name: name(post.profile) }), onPress: async () => {
+      try {
+        const id = await openDirectChat({ userId: post.user_id });
+        navigation.navigate('Chat', { id, title: name(post.profile), type: 'dm', otherUserId: post.user_id });
+      } catch (err) { Alert.alert(t('chat.cannot_message'), err.message); }
+    } }] : []),
     ...(post?.user_id ? [{ text: t('block.named', { name: name(post.profile) }), style: 'destructive', onPress: () => askBlock(post.user_id, name(post.profile), () => navigation.goBack()) }] : []),
     { text: t('common.cancel'), style: 'cancel' },
   ]);
