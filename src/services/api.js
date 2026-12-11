@@ -249,15 +249,17 @@ function mapIdentifyResults(data) {
  * Both have id, name, scientificName — this fills any gaps.
  */
 function normaliseSpecies(s) {
+  // Fish confirmed from anglers' reports carry their own name and description per language.
+  const tr = s.translations?.[getLanguage()] ?? null;
   return {
     id:                 s.id ?? s.slug,
     // A fish not in the database yet has no page of its own until it is confirmed.
     slug:               s.provisional ? null : (s.slug ?? null),
     provisional:        Boolean(s.provisional),
-    name:               s.name,
+    name:               tr?.name || s.name,
     scientificName:     s.scientificName,
     localName:          s.localName ?? '',
-    description:        s.description ?? '',
+    description:        tr?.description || (s.description ?? ''),
     habitat:            s.habitat ?? '',
     conservationStatus: s.conservationStatus ?? 'Not Evaluated',
     dangerLevel:        s.dangerLevel ?? 'none',
@@ -266,6 +268,8 @@ function normaliseSpecies(s) {
     maxWeightKg:        s.maxWeightKg,
     coast:              s.coast,
     regions:            s.regions ?? [],
+    discovered:         Boolean(s.discovered),
+    discoveryStatus:    s.status ?? null,
   };
 }
 
