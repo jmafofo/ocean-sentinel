@@ -635,3 +635,26 @@ export async function getMyProfile() {
     return null;
   }
 }
+
+// ── New spots ─────────────────────────────────────────────────────────────────
+
+/**
+ * Suggest a new fishing spot for review. Resolves to { contribution } when
+ * sent, or { near: { slug, name, metres } } when a known spot is within
+ * 300 m (send again with confirmNew to say it is a different place).
+ */
+export async function suggestSpot(spot, { confirmNew = false } = {}) {
+  const res = await apiFetch('/api/spots/suggest', { method: 'POST', body: JSON.stringify({ ...spot, confirm_new: confirmNew }) });
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 409 && body.near) return { near: body.near };
+  if (!res.ok) throw new Error(body.error ?? t('guide.send_failed'));
+  return { contribution: body.contribution };
+}
+
+/** The signed-in angler's suggested spots, newest first, with status. */
+export async function fetchMySpotSuggestions() {
+  const res = await apiFetch('/api/spots/suggest');
+  if (!res.ok) return [];
+  const body = await res.json().catch(() => ({}));
+  return body.contributions ?? [];
+}

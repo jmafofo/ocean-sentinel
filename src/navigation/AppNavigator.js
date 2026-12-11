@@ -26,6 +26,7 @@ import ClubDetailScreen from '../screens/ClubDetailScreen';
 import SpotsScreen from '../screens/SpotsScreen';
 import SpotDetailScreen from '../screens/SpotDetailScreen';
 import SpotNavigationScreen from '../screens/SpotNavigationScreen';
+import AddSpotScreen from '../screens/AddSpotScreen';
 import ChartersScreen from '../screens/ChartersScreen';
 
 const Tab = createBottomTabNavigator();
@@ -103,6 +104,7 @@ function SpotsStackNavigator() {
       <SpotsStack.Screen name="SpotsList" component={SpotsScreen} />
       <SpotsStack.Screen name="SpotDetail" component={SpotDetailScreen} />
       <SpotsStack.Screen name="SpotNavigation" component={SpotNavigationScreen} />
+      <SpotsStack.Screen name="AddSpot" component={AddSpotScreen} />
       <SpotsStack.Screen name="Charters" component={ChartersScreen} />
     </SpotsStack.Navigator>
   );

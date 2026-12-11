@@ -11,6 +11,7 @@ export default function SpotAlertToggle({ spot }) {
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const [onKey, setOnKey] = useState(null);
 
   useEffect(() => {
     let live = true;
@@ -20,7 +21,9 @@ export default function SpotAlertToggle({ spot }) {
       setSignedIn(ok);
       if (ok) {
         const keys = await getSpotAlerts().catch(() => []);
-        if (live) setOn(keys.includes(spot.id));
+        // Alerts set before the app used the website's spot list are kept under the old key.
+        const key = [spot.id, ...(spot.aliases ?? [])].find(k => keys.includes(k));
+        if (live) { setOn(!!key); setOnKey(key ?? null); }
       }
     })();
     return () => { live = false; };
@@ -31,7 +34,8 @@ export default function SpotAlertToggle({ spot }) {
     setBusy(true);
     try {
       if (!on) await registerForPushNotificationsAsync().catch(() => null);
-      await setSpotAlert(spot, !on);
+      await setSpotAlert(on && onKey ? { ...spot, id: onKey } : spot, !on);
+      setOnKey(on ? null : spot.id);
       setOn(!on);
       if (!on) Alert.alert(t('alerts.on_title'), t('alerts.on_text', { spot: spot.name }));
     } catch (e) {

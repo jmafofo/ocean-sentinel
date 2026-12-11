@@ -6,7 +6,7 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import { loadLanguage, setLanguage } from './src/i18n';
 import { LanguageContext } from './src/i18n/LanguageContext';
 import AppNavigator, { navigationRef } from './src/navigation/AppNavigator';
-import { topSpots } from './src/data/topSpots';
+import { findSpotByKey } from './src/services/spots';
 import LoginScreen from './src/screens/LoginScreen';
 import { isLoggedIn, logout } from './src/services/auth';
 import {
@@ -53,10 +53,12 @@ export default function App() {
     const responseListener = addNotificationResponseReceivedListener(response => {
       const data = response.notification.request.content.data;
       // A "go fishing" alert opens its spot when the app knows it.
-      const spot = data?.type === 'go_fishing' ? topSpots.find(x => x.id === data.spot) : null;
-      if (spot && navigationRef.isReady()) {
-        navigationRef.navigate('Spots', { screen: 'SpotDetail', params: { spot } });
-      }
+      if (data?.type !== 'go_fishing') return;
+      findSpotByKey(data.spot).then(spot => {
+        if (spot && navigationRef.isReady()) {
+          navigationRef.navigate('Spots', { screen: 'SpotDetail', params: { spot } });
+        }
+      }).catch(() => {});
     });
 
     return () => {

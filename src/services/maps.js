@@ -17,11 +17,16 @@ export function openInMaps(latitude, longitude, label = '') {
   return Linking.openURL(url);
 }
 
-/** Opens turn-by-turn directions to a point in the phone's maps app. */
-export function directionsTo(latitude, longitude) {
+/** Opens turn-by-turn directions to a point in the phone's maps app (driving unless mode is 'walking'). */
+export function directionsTo(latitude, longitude, mode = 'driving') {
   const q = `${latitude},${longitude}`;
   const url = Platform.OS === 'ios'
-    ? `http://maps.apple.com/?daddr=${q}`
-    : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+    ? `http://maps.apple.com/?daddr=${q}&dirflg=${mode === 'walking' ? 'w' : 'd'}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=${mode === 'walking' ? 'walking' : 'driving'}`;
   return Linking.openURL(url);
+}
+
+/** Opens Waze driving to a point (in the browser when Waze is not installed). */
+export function wazeTo(latitude, longitude) {
+  return Linking.openURL(`https://waze.com/ul?ll=${latitude},${longitude}&navigate=yes`);
 }

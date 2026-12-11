@@ -1,13 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, FlatList, StyleSheet,
-  TextInput, ScrollView,
+  TextInput, ScrollView, RefreshControl,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import * as Location from 'expo-location';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-import { topSpots, emirates } from '../data/topSpots';
-import { t, dirIcon } from '../i18n';
+import { emirates } from '../data/topSpots';
+import { getCachedSpots, refreshSpots, kmBetween } from '../services/spots';
+import { t, dirIcon, getLanguage } from '../i18n';
+
+const fmtKm = km => (km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
 
 const C = {
   bg: '#050e1f',
@@ -24,9 +29,45 @@ const C = {
 export default function SpotsScreen({ navigation }) {
   const [query, setQuery] = useState('');
   const [selectedEmirate, setSelectedEmirate] = useState('All');
+  const [spots, setSpots] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [here, setHere] = useState(null);
+  const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getCachedSpots().then(list => { if (live) setSpots(list); });
+    return () => { live = false; };
+  }, []);
+
+  // Fetch the latest guide when the tab is shown (it is only fetched again after six hours, or when pulled down).
+  useFocusEffect(useCallback(() => {
+    let live = true;
+    refreshSpots().then(list => { if (live) setSpots(list); });
+    return () => { live = false; };
+  }, [getLanguage()]));
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    setSpots(await refreshSpots({ force: true }));
+    setRefreshing(false);
+  };
+
+  const toggleNearest = async () => {
+    if (here) { setHere(null); return; }
+    setLocating(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const p = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+        if (p) setHere({ latitude: p.coords.latitude, longitude: p.coords.longitude });
+      }
+    } catch { /* stays in the usual order */ }
+    setLocating(false);
+  };
 
   const filtered = useMemo(() => {
-    return topSpots.filter(spot => {
+    const list = spots.filter(spot => {
       const matchesEmirate = selectedEmirate === 'All' || spot.emirate === selectedEmirate;
       const q = query.toLowerCase();
       const matchesQuery =
@@ -35,7 +76,10 @@ export default function SpotsScreen({ navigation }) {
         spot.targetSpecies.some(s => s.toLowerCase().includes(q));
       return matchesEmirate && matchesQuery;
     });
-  }, [query, selectedEmirate]);
+    if (!here) return list;
+    return list.map(s => ({ ...s, km: s.confirmed ? kmBetween(here, s) : undefined }))
+      .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
+  }, [spots, query, selectedEmirate, here]);
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
@@ -49,7 +93,10 @@ export default function SpotsScreen({ navigation }) {
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.cardName}>{item.name}</Text>
-          <Text style={styles.cardEmirate}>{item.emirate}</Text>
+          <Text style={styles.cardEmirate}>
+            {item.emirate}{item.accessLabel ? ` · ${item.accessLabel}` : ''}{item.km != null ? ` · ${t('guide.away', { d: fmtKm(item.km) })}` : ''}
+          </Text>
+          {item.community && <Text style={styles.communityTag}>{t('guide.added_by_anglers')}</Text>}
         </View>
         <Ionicons name={dirIcon('chevron-forward')} size={18} color={C.dim} />
       </View>
@@ -74,6 +121,14 @@ export default function SpotsScreen({ navigation }) {
           <Text style={styles.title}>{t('spots.title')}</Text>
           <Text style={styles.subtitle}>{t('spots.count', { n: filtered.length })}</Text>
         </View>
+        <TouchableOpacity
+          style={[styles.headerBtn, { marginRight: 8 }]}
+          onPress={() => navigation.navigate('AddSpot')}
+          accessibilityRole="button"
+        >
+          <Ionicons name="add-circle-outline" size={16} color={C.accent} />
+          <Text style={styles.headerBtnText}>{t('guide.add_spot')}</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.headerBtn}
           onPress={() => navigation.navigate('Charters')}
@@ -106,6 +161,16 @@ export default function SpotsScreen({ navigation }) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filterScroll}
       >
+        <TouchableOpacity
+          style={[styles.filterPill, here && styles.filterPillActive]}
+          onPress={toggleNearest}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: !!here }}
+        >
+          <Text style={[styles.filterText, here && styles.filterTextActive]}>
+            <Ionicons name="locate" size={12} /> {locating ? t('guide.locating') : t('guide.nearest')}
+          </Text>
+        </TouchableOpacity>
         {emirates.map(e => (
           <TouchableOpacity
             key={e}
@@ -130,6 +195,16 @@ export default function SpotsScreen({ navigation }) {
           renderItem={renderItem}
           contentContainerStyle={{ paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
+          ListFooterComponent={
+            <TouchableOpacity style={styles.addCard} onPress={() => navigation.navigate('AddSpot')} activeOpacity={0.88}>
+              <Ionicons name="add-circle" size={22} color={C.accent} />
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text style={styles.cardName}>{t('guide.add_spot_title')}</Text>
+                <Text style={styles.cardEmirate}>{t('guide.add_spot_hint')}</Text>
+              </View>
+            </TouchableOpacity>
+          }
         />
       )}
     </SafeAreaView>
@@ -221,4 +296,9 @@ const styles = StyleSheet.create({
   },
   speciesText: { color: C.accent, fontSize: 10, fontWeight: '700' },
   moreText: { color: C.dim, fontSize: 10, fontWeight: '600' },
+  communityTag: { color: '#ffb74d', fontSize: 10, fontWeight: '700', marginTop: 3 },
+  addCard: {
+    flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, marginTop: 4, padding: 14,
+    borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: C.accent + '88', backgroundColor: C.surface,
+  },
 });
