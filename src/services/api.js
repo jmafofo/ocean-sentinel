@@ -251,7 +251,9 @@ function mapIdentifyResults(data) {
 function normaliseSpecies(s) {
   return {
     id:                 s.id ?? s.slug,
-    slug:               s.slug ?? null,
+    // A fish not in the database yet has no page of its own until it is confirmed.
+    slug:               s.provisional ? null : (s.slug ?? null),
+    provisional:        Boolean(s.provisional),
     name:               s.name,
     scientificName:     s.scientificName,
     localName:          s.localName ?? '',
