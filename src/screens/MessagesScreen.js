@@ -1,14 +1,15 @@
 /**
  * The angler's chats: direct messages and group chats, the same ones as on
  * uaeangler.com. Refreshes when shown and every 20 seconds while open.
+ * Connection requests waiting for an answer are shown at the top.
  */
 import React, { useState, useCallback, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, StyleSheet, RefreshControl, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { isLoggedIn } from '../services/auth';
-import { fetchConversations } from '../services/api';
+import { fetchConversations, fetchConnections, answerConnection } from '../services/api';
 import { t, dirIcon } from '../i18n';
 import { chatC as C, timeLabel } from './chatShared';
 
@@ -17,12 +18,15 @@ export default function MessagesScreen({ navigation }) {
   const [signedIn, setSignedIn] = useState(true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [answering, setAnswering] = useState(null);
   const timer = useRef(null);
 
   const load = useCallback(async () => {
     const ok = await isLoggedIn().catch(() => false);
     setSignedIn(ok);
     if (!ok) { setList([]); return; }
+    fetchConnections().then(c => setRequests(c.incoming ?? [])).catch(() => {});
     try { setList(await fetchConversations()); setError(null); }
     catch (e) { setError(e.message); setList(l => l ?? []); }
   }, []);
@@ -32,6 +36,37 @@ export default function MessagesScreen({ navigation }) {
     timer.current = setInterval(load, 20000);
     return () => clearInterval(timer.current);
   }, [load]));
+
+  const answer = async (r, action) => {
+    setAnswering(r.id);
+    try {
+      await answerConnection(r.id, action);
+      setRequests(rs => rs.filter(x => x.id !== r.id));
+      if (action === 'accept') Alert.alert(t('conn.now_connected'), t('conn.can_chat', { name: r.user.display_name || `@${r.user.username}` }));
+    } catch (e) { Alert.alert(t('chat.failed'), e.message); }
+    setAnswering(null);
+  };
+
+  const requestsBox = requests.length > 0 && (
+    <View style={s.reqBox}>
+      <Text style={s.reqTitle}>{t('conn.requests')} ({requests.length})</Text>
+      {requests.map(r => (
+        <View key={r.id} style={s.reqRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.name} numberOfLines={1}>{r.user.display_name || `@${r.user.username}`}</Text>
+            <Text style={s.sub} numberOfLines={2}>{r.note || t('conn.wants')}</Text>
+          </View>
+          <TouchableOpacity style={s.accept} onPress={() => answer(r, 'accept')} disabled={answering === r.id} accessibilityRole="button">
+            {answering === r.id ? <ActivityIndicator size="small" color={C.bg} /> : <Text style={s.acceptText}>{t('conn.accept')}</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity style={s.decline} onPress={() => answer(r, 'decline')} disabled={answering === r.id} accessibilityRole="button" accessibilityLabel={t('conn.decline')}>
+            <Ionicons name="close" size={18} color={C.sub} />
+          </TouchableOpacity>
+        </View>
+      ))}
+      <Text style={s.reqNote}>{t('conn.decline_private')}</Text>
+    </View>
+  );
 
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
@@ -63,7 +98,7 @@ export default function MessagesScreen({ navigation }) {
           data={list}
           keyExtractor={c => c.id}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
-          ListHeaderComponent={error ? <Text style={s.error}>{error}</Text> : null}
+          ListHeaderComponent={<>{error ? <Text style={s.error}>{error}</Text> : null}{requestsBox}</>}
           ListEmptyComponent={
             <View style={s.center}>
               <Ionicons name="chatbubbles-outline" size={48} color={C.sub} />
@@ -115,5 +150,12 @@ const s = StyleSheet.create({
   nameUnread: { fontWeight: '900' },
   sub: { color: C.sub, fontSize: 12, marginTop: 2 },
   time: { color: C.sub, fontSize: 11 },
+  reqBox: { margin: 12, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: C.accent + '55', backgroundColor: C.accent + '10' },
+  reqTitle: { color: C.accent, fontWeight: '900', fontSize: 13, marginBottom: 6 },
+  reqRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.border },
+  accept: { backgroundColor: C.accent, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8, minWidth: 74, alignItems: 'center' },
+  acceptText: { color: C.bg, fontWeight: '900', fontSize: 13 },
+  decline: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+  reqNote: { color: C.sub, fontSize: 11, marginTop: 6 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.accent, marginTop: 6 },
 });

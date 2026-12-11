@@ -54,6 +54,10 @@ export default function App() {
       const data = response.notification.request.content.data;
       // A "go fishing" alert opens its spot when the app knows it.
       // A chat message opens that chat.
+      if ((data?.type === 'connection_request' || data?.type === 'connection_accepted') && navigationRef.isReady()) {
+        navigationRef.navigate('Community', { screen: 'Messages' });
+        return;
+      }
       if (data?.type === 'new_message' && data.conversationId && navigationRef.isReady()) {
         navigationRef.navigate('Community', { screen: 'Chat', params: { id: data.conversationId, title: '' } });
         return;

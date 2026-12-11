@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { isLoggedIn } from '../services/auth';
-import { fetchConversations } from '../services/api';
+import { fetchConversations, fetchConnections } from '../services/api';
 
 import {
   fetchFeedPosts, fetchPublicCatches, fetchBlockedIds,
@@ -175,7 +175,7 @@ export default function CommunityScreen({ navigation }) {
   // A dot on Messages when a chat has something new.
   const [unread, setUnread] = useState(false);
   useFocusEffect(useCallback(() => {
-    isLoggedIn().then(ok => ok ? fetchConversations().then(l => setUnread(l.some(c => c.unread))) : setUnread(false)).catch(() => {});
+    isLoggedIn().then(ok => ok ? Promise.all([fetchConversations(), fetchConnections().catch(() => ({}))]).then(([l, c]) => setUnread(l.some(x => x.unread) || (c.incoming ?? []).length > 0)) : setUnread(false)).catch(() => {});
   }, []));
 
   const onRefresh = () => { setRefreshing(true); loadFeed(); };

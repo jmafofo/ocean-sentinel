@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { askToConnect } from './chatShared';
 import { t, dirIcon } from '../i18n';
 import {
   View, Text, TouchableOpacity, StyleSheet, Image, ScrollView,
@@ -159,7 +160,13 @@ export default function PostDetailScreen({ route, navigation }) {
       try {
         const id = await openDirectChat({ userId: post.user_id });
         navigation.navigate('Chat', { id, title: name(post.profile), type: 'dm', otherUserId: post.user_id });
-      } catch (err) { Alert.alert(t('chat.cannot_message'), err.message); }
+      } catch (err) {
+        // Anglers chat once both have accepted a connection.
+        if (err.code === 'not_connected' && err.connection === 'none') askToConnect({ id: post.user_id, display_name: name(post.profile) });
+        else if (err.code === 'not_connected' && err.connection === 'requested') Alert.alert(t('conn.sent_title'), t('conn.sent', { name: name(post.profile) }));
+        else if (err.code === 'not_connected' && err.connection === 'asked') navigation.navigate('Messages');
+        else Alert.alert(t('chat.cannot_message'), err.message);
+      }
     } }] : []),
     ...(post?.user_id ? [{ text: t('block.named', { name: name(post.profile) }), style: 'destructive', onPress: () => askBlock(post.user_id, name(post.profile), () => navigation.goBack()) }] : []),
     { text: t('common.cancel'), style: 'cancel' },

@@ -664,7 +664,12 @@ export async function fetchMySpotSuggestions() {
 async function chatJson(path, options) {
   const res = await apiFetch(path, options);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? t('chat.failed'));
+  if (!res.ok) {
+    const err = new Error(body.error ?? t('chat.failed'));
+    // Not connected yet: the caller offers Connect instead of an error.
+    Object.assign(err, { status: res.status, code: body.code, connection: body.connection, connectionId: body.connection_id, userId: body.user_id });
+    throw err;
+  }
   return body;
 }
 
@@ -703,3 +708,24 @@ export async function searchMembers(q) {
   const body = await chatJson(`/api/users/search?q=${encodeURIComponent(q.trim())}&limit=15`);
   return body.users ?? [];
 }
+
+// ── Connect before you chat ────────────────────────────────────
+// Anglers chat once they have accepted each other's request.
+
+/** { incoming: [{id, user, note, created_at}], outgoing: [...], connections: [{id, user, since}] } */
+export const fetchConnections = () => chatJson('/api/connections');
+
+/** Asks to connect. Resolves to 'pending', or 'accepted' if they had already asked you. */
+export async function requestConnection({ userId, username, note }) {
+  try {
+    const body = await chatJson('/api/connections', { method: 'POST', body: JSON.stringify({ ...(userId ? { user_id: userId } : { username }), ...(note ? { note } : {}) }) });
+    return body.status;
+  } catch (err) {
+    if (err.status === 403) throw new Error(t('conn.not_accepting'));
+    if (err.status === 429) throw new Error(t('conn.limit'));
+    throw err;
+  }
+}
+
+/** accept | decline (asked), cancel (asked by me), remove (connected). */
+export const answerConnection = (id, action) => chatJson(`/api/connections/${id}`, { method: 'POST', body: JSON.stringify({ action }) });

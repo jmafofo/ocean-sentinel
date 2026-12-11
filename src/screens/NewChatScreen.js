@@ -2,15 +2,18 @@
  * Start a chat: find a member and message them, or pick several and start a
  * group chat with a name. With route param addTo, adds the chosen members to
  * that group instead.
+ *
+ * Anglers chat once both have accepted a connection, so each result shows
+ * Message, Connect, Requested or Accept, and only connections can join a group.
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { searchMembers, openDirectChat, createGroupChat, addGroupMembers } from '../services/api';
+import { searchMembers, openDirectChat, createGroupChat, addGroupMembers, answerConnection } from '../services/api';
 import { getUser } from '../services/auth';
 import { t, dirIcon } from '../i18n';
-import { chatC as C } from './chatShared';
+import { chatC as C, askToConnect } from './chatShared';
 
 export default function NewChatScreen({ route, navigation }) {
   const addTo = route.params?.addTo ?? null;
@@ -39,7 +42,21 @@ export default function NewChatScreen({ route, navigation }) {
 
   const label = u => u.display_name || u.username;
 
+  const setConn = (id, connection) => setResults(rs => rs.map(r => (r.id === id ? { ...r, connection } : r)));
+
   const tap = async (u) => {
+    const conn = u.connection ?? 'connected';
+    if (group && conn !== 'connected' && !picked.some(x => x.id === u.id)) {
+      Alert.alert(t('conn.group_only_title'), t('conn.group_only', { name: label(u) }));
+      return;
+    }
+    if (!group && conn === 'none') { askToConnect(u, st => setConn(u.id, st === 'accepted' ? 'connected' : 'requested')); return; }
+    if (!group && conn === 'requested') { Alert.alert(t('conn.sent_title'), t('conn.sent', { name: label(u) })); return; }
+    if (!group && conn === 'asked') {
+      setBusy(true);
+      try { await answerConnection(u.connection_id, 'accept'); }
+      catch (e) { setBusy(false); Alert.alert(t('chat.failed'), e.message); return; }
+    }
     if (group) {
       setPicked(p => (p.some(x => x.id === u.id) ? p.filter(x => x.id !== u.id) : [...p, u]));
       return;
@@ -49,8 +66,17 @@ export default function NewChatScreen({ route, navigation }) {
       const id = await openDirectChat({ userId: u.id });
       navigation.replace('Chat', { id, title: label(u), type: 'dm', otherUserId: u.id });
     } catch (e) {
-      Alert.alert(t('chat.cannot_message'), e.message);
+      if (e.code === 'not_connected') { setConn(u.id, e.connection); if (e.connection === 'none') askToConnect(u, st => setConn(u.id, st === 'accepted' ? 'connected' : 'requested')); }
+      else Alert.alert(t('chat.cannot_message'), e.message);
     } finally { setBusy(false); }
+  };
+
+  // What tapping a result will do, shown on the right.
+  const badge = (u) => {
+    const conn = u.connection ?? 'connected';
+    if (conn === 'connected') return <Ionicons name="chatbubble-outline" size={18} color={C.accent} />;
+    const text = conn === 'asked' ? t('conn.accept') : conn === 'requested' ? t('conn.requested') : t('conn.connect');
+    return <Text style={[s.pill, conn === 'requested' && s.pillDim]}>{text}</Text>;
   };
 
   const createGroup = async () => {
@@ -119,7 +145,7 @@ export default function NewChatScreen({ route, navigation }) {
         data={results}
         keyExtractor={u => u.id}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={q.trim().length >= 2 && !searching ? <Text style={s.empty}>{t('chat.no_people')}</Text> : <Text style={s.empty}>{t('chat.search_hint')}</Text>}
+        ListEmptyComponent={q.trim().length >= 2 && !searching ? <Text style={s.empty}>{t('chat.no_people')}</Text> : <Text style={s.empty}>{t('chat.search_hint')}{'\n\n'}{group ? t('conn.group_hint') : t('conn.why')}</Text>}
         renderItem={({ item }) => {
           const on = picked.some(x => x.id === item.id);
           return (
@@ -129,8 +155,10 @@ export default function NewChatScreen({ route, navigation }) {
                 <Text style={s.name}>{label(item)}</Text>
                 <Text style={s.sub}>@{item.username}</Text>
               </View>
-              {group ? <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? C.accent : C.dim} />
-                : <Ionicons name="chatbubble-outline" size={18} color={C.accent} />}
+              {group ? ((item.connection ?? 'connected') === 'connected'
+                  ? <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? C.accent : C.dim} />
+                  : <Text style={[s.pill, s.pillDim]}>{t('conn.not_connected')}</Text>)
+                : badge(item)}
             </TouchableOpacity>
           );
         }}
@@ -166,6 +194,8 @@ const s = StyleSheet.create({
   avatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.card, borderWidth: 1, borderColor: C.accent + '55', alignItems: 'center', justifyContent: 'center' },
   name: { color: C.text, fontSize: 15, fontWeight: '700' },
   sub: { color: C.sub, fontSize: 12, marginTop: 1 },
+  pill: { color: C.accent, fontSize: 12, fontWeight: '800', borderWidth: 1, borderColor: C.accent + '88', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, overflow: 'hidden' },
+  pillDim: { color: C.sub, borderColor: C.border },
   primary: { backgroundColor: C.accent, borderRadius: 14, paddingVertical: 15, alignItems: 'center', margin: 16 },
   primaryText: { color: C.bg, fontWeight: '900', fontSize: 15 },
 });
