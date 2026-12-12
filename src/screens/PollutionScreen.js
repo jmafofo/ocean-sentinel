@@ -1,6 +1,6 @@
 import { shrinkPhoto } from '../services/photo';
 import { PREMIUM_MESSAGE, showPremiumNeeded } from '../services/premium';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
   Image, Alert, ActivityIndicator,
@@ -33,78 +33,77 @@ export default function PollutionScreen({ navigation }) {
   const [weatherData, setWeatherData] = useState(null);
   const [location, setLocation] = useState(null);
 
-  const pickImage = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(t('pollution.permission_needed'), t('pollution.gallery_permission'));
-      return;
+  const applyPhoto = async (result) => {
+    if (!result || result.canceled || !result.assets?.[0]?.uri) return;
+    try {
+      setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
+      setResults(null);
+    } catch (err) {
+      Alert.alert(t('pollution.photo_not_usable'), err?.message || '');
     }
+  };
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
+  // Android may close the app while its camera is open; the photo then
+  // comes back here when the screen opens again.
+  useEffect(() => {
+    ImagePicker.getPendingResultAsync?.().then(r => {
+      const pending = Array.isArray(r) ? r[0] : r;
+      if (pending && !pending.code) applyPhoto(pending);
+    }).catch(() => {});
+  }, []);
 
-    if (!result.canceled) {
-      try {
-        setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
-        setResults(null);
-      } catch (err) {
-        Alert.alert(t('pollution.photo_not_usable'), err.message);
+  // No crop step: on some Android phones it fails and nothing comes back.
+  const PICK = { mediaTypes: ['images'], quality: 0.8 };
+
+  const pickImage = async () => {
+    try {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(t('pollution.permission_needed'), t('pollution.gallery_permission'));
+        return;
       }
+      await applyPhoto(await ImagePicker.launchImageLibraryAsync(PICK));
+    } catch (err) {
+      Alert.alert(t('pollution.photo_not_usable'), err?.message || '');
     }
   };
 
   const takePhoto = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert(t('pollution.permission_needed'), t('pollution.camera_permission'));
-      return;
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      try {
-        setImage({ ...result.assets[0], uri: await shrinkPhoto(result.assets[0].uri) });
-        setResults(null);
-      } catch (err) {
-        Alert.alert(t('pollution.photo_not_usable'), err.message);
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(t('pollution.permission_needed'), t('pollution.camera_permission'));
+        return;
       }
+      await applyPhoto(await ImagePicker.launchCameraAsync(PICK));
+    } catch (err) {
+      Alert.alert(t('pollution.photo_not_usable'), err?.message || '');
     }
+  };
+
+  // Weather is extra: never let a slow GPS fix hold up the analysis.
+  const loadWeather = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return;
+      const pos = (await Location.getLastKnownPositionAsync({ maxAge: 30 * 60 * 1000 }))
+        || await Promise.race([
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+          new Promise(resolve => setTimeout(() => resolve(null), 10000)),
+        ]);
+      if (!pos) return;
+      setLocation(pos.coords);
+      setWeatherData(await getMarineWeather(pos.coords.latitude, pos.coords.longitude));
+    } catch { /* no weather, analysis still shows */ }
   };
 
   const analyzeImage = async () => {
     if (!image) return;
 
     setAnalyzing(true);
-    await new Promise(resolve => setTimeout(resolve, 0));
-
+    loadWeather();
     try {
-      // Get location for weather data
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status === 'granted') {
-        const locationData = await Location.getCurrentPositionAsync({});
-        setLocation(locationData.coords);
-
-        // Get weather data
-        const weather = await getMarineWeather(
-          locationData.coords.latitude,
-          locationData.coords.longitude
-        );
-        setWeatherData(weather);
-      }
-
-      // Analyze pollution
-      const pollutionResults = await analyzePollution(image.uri);
-      setResults(pollutionResults);
-
+      setResults(await analyzePollution(image.uri));
     } catch (error) {
       if (error?.message === PREMIUM_MESSAGE) showPremiumNeeded();
       else Alert.alert(t('pollution.analysis_error_title'), error?.message || t('pollution.analysis_error_msg'));
