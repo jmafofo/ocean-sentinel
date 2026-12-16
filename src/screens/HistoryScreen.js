@@ -9,7 +9,7 @@ import { useFocusEffect } from '@react-navigation/native';
 
 import { getAllSightings, deleteSighting, formatTimestamp } from '../services/database';
 import { findSpecies } from '../data/species';
-import { t } from '../i18n';
+import { t, dirIcon } from '../i18n';
 
 // Precomputed once at module load — O(1) lookup by speciesId during search/render
 
@@ -78,7 +78,7 @@ export default function HistoryScreen({ navigation }) {
     return (
       <View style={styles.card}>
         <View style={styles.cardIcon}>
-          <Text style={{ fontSize: 22 }}>🐟</Text>
+          <Ionicons name="fish-outline" size={22} color="#00d4aa" />
         </View>
         <View style={styles.cardInfo}>
           <Text style={styles.cardName}>{item.speciesName}</Text>
@@ -114,6 +114,11 @@ export default function HistoryScreen({ navigation }) {
     <SafeAreaView style={styles.safe} edges={['top']}>
       {/* ── Header ──────────────────────────────────── */}
       <View style={styles.header}>
+        {navigation.canGoBack() && (
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityLabel={t('common.go_back')}>
+            <Ionicons name={dirIcon('arrow-back')} size={22} color="#e8f4fd" />
+          </TouchableOpacity>
+        )}
         <Text style={styles.title}>{t('history.title')}</Text>
         <Text style={styles.subtitle}>{t('history.recorded', { n: sightings.length })}</Text>
       </View>
@@ -164,6 +169,7 @@ export default function HistoryScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  backBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#0d1f3c', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   safe: { flex: 1, backgroundColor: '#0a1628' },
 
   header: {

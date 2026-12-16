@@ -66,6 +66,12 @@ export default function App() {
         navigationRef.navigate('Community', { screen: 'Messages' });
         return;
       }
+      // A club invitation opens the club, where it can be accepted.
+      if (data?.type === 'club_invite' && typeof data.link === 'string' && navigationRef.isReady()) {
+        const slug = data.link.split('/').filter(Boolean).pop();
+        if (slug) navigationRef.navigate('Community', { screen: 'ClubDetail', params: { slug } });
+        return;
+      }
       if (data?.type === 'new_message' && data.conversationId && navigationRef.isReady()) {
         navigationRef.navigate('Community', { screen: 'Chat', params: { id: data.conversationId, title: '' } });
         return;

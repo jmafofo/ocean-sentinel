@@ -62,6 +62,9 @@ export default function ClubsScreen({ navigation }) {
           </View>
           <View style={styles.cardMeta}>
             <Text style={styles.name}>{item.name}</Text>
+            {item.my_status === 'invited' && (
+              <View style={styles.inviteBadge}><Text style={styles.inviteBadgeText}>{t('club.invitation')}</Text></View>
+            )}
             {item.description ? (
               <Text style={styles.desc} numberOfLines={2}>{item.description}</Text>
             ) : null}
@@ -136,6 +139,8 @@ export default function ClubsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  inviteBadge: { alignSelf: 'flex-start', marginTop: 4, marginBottom: 2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#00d4aa22', borderWidth: 1, borderColor: '#00d4aa' },
+  inviteBadgeText: { color: '#00d4aa', fontSize: 11, fontWeight: '700' },
   container: { flex: 1, backgroundColor: C.bg },
   header: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   title: { fontSize: 24, fontWeight: '800', color: C.text },

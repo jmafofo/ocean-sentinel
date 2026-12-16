@@ -567,6 +567,48 @@ export async function fetchClubPosts(slug) {
   return res.json();
 }
 
+// ── Club settings (owners and admins) ─────────────────────────────────────────
+// Errors carry the HTTP status so screens can show their own translated message.
+async function clubCall(path, options, fallbackKey) {
+  const res = await apiFetch(path, options);
+  if (!res.ok) {
+    const err = new Error(t(fallbackKey));
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+/** Update name, description or visibility ('public' | 'private'). */
+export function updateClub(slug, changes) {
+  return clubCall(`/api/clubs/${slug}`, { method: 'PATCH', body: JSON.stringify(changes) }, 'errors.club_save');
+}
+
+/** All members, including pending invitations (status 'invited'). */
+export function fetchClubMembers(slug) {
+  return clubCall(`/api/clubs/${slug}/members`, {}, 'errors.club_members');
+}
+
+/** Remove a member or cancel an invitation. */
+export function removeClubMember(slug, userId) {
+  return clubCall(`/api/clubs/${slug}/members/${userId}`, { method: 'DELETE' }, 'errors.club_action');
+}
+
+/** Owner only: 'admin' or 'member'. */
+export function setClubMemberRole(slug, userId, role) {
+  return clubCall(`/api/clubs/${slug}/members/${userId}`, { method: 'PATCH', body: JSON.stringify({ role }) }, 'errors.club_action');
+}
+
+/** Owner only. */
+export function deleteClub(slug) {
+  return clubCall(`/api/clubs/${slug}`, { method: 'DELETE' }, 'errors.club_action');
+}
+
+/** Invite by username; errors carry status (404 no such angler, 409 already a member). */
+export function inviteClubMember(slug, username) {
+  return clubCall(`/api/clubs/${slug}/members`, { method: 'POST', body: JSON.stringify({ username }) }, 'errors.club_action');
+}
+
 // ── Trip RSVPs ────────────────────────────────────────────────────────────────
 
 /**

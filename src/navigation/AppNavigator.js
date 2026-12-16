@@ -23,6 +23,7 @@ import CommunityScreen from '../screens/CommunityScreen';
 import PostDetailScreen from '../screens/PostDetailScreen';
 import ClubsScreen from '../screens/ClubsScreen';
 import ClubDetailScreen from '../screens/ClubDetailScreen';
+import ClubSettingsScreen from '../screens/ClubSettingsScreen';
 import SpotsScreen from '../screens/SpotsScreen';
 import SpotDetailScreen from '../screens/SpotDetailScreen';
 import SpotNavigationScreen from '../screens/SpotNavigationScreen';
@@ -78,6 +79,7 @@ function HomeStackNavigator({ onLogout }) {
       <HomeStack.Screen name="LogCatch" component={LogCatchScreen} />
       <HomeStack.Screen name="Pollution" component={PollutionScreen} />
       <HomeStack.Screen name="Molecular" component={MolecularMarkerScreen} />
+      <HomeStack.Screen name="History" component={HistoryScreen} />
     </HomeStack.Navigator>
   );
 }
@@ -94,6 +96,7 @@ function CommunityStackNavigator() {
       <CommunityStack.Screen name="PostDetail" component={PostDetailScreen} />
       <CommunityStack.Screen name="Clubs" component={ClubsScreen} />
       <CommunityStack.Screen name="ClubDetail" component={ClubDetailScreen} />
+      <CommunityStack.Screen name="ClubSettings" component={ClubSettingsScreen} />
       <CommunityStack.Screen name="Messages" component={MessagesScreen} />
       <CommunityStack.Screen name="Chat" component={ChatScreen} />
       <CommunityStack.Screen name="NewChat" component={NewChatScreen} />

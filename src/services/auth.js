@@ -165,7 +165,8 @@ export async function signup(email, password, displayName) {
       body: JSON.stringify({
         email,
         password,
-        user_metadata: {
+        // GoTrue reads the new user's metadata from "data" (user_metadata was ignored, so names were lost).
+        data: {
           display_name: displayName || email.split('@')[0],
         },
       }),
