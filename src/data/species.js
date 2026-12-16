@@ -1,5 +1,5 @@
 /**
- * Species list, kept in step with uaeangler.com/species (106 UAE species).
+ * Species list, kept in step with uaeangler.com/species (161 UAE species, December 2026).
  * Entries marked `legacy` are older, mostly non-UAE fish kept only so catches
  * saved under them still show a name. They are not counted or listed.
  */
