@@ -1,10 +1,10 @@
 /**
  * What the app shows when an AI feature's allowance is used up. Every account
  * gets a free allowance of fish IDs and water checks; Premium, paid on the
- * website, raises it. No price and no purchase link on iOS: the App Store does
- * not allow sending people to pay outside the app.
+ * website, raises it. No price and no purchase link on any platform: the App
+ * Store and Google Play do not allow sending people to pay outside the app.
  */
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert } from 'react-native';
 import { t, getLanguage } from '../i18n';
 
 /** Error message thrown by the API helpers when the server answers 402, or 429 for an allowance. */
@@ -33,9 +33,7 @@ export function showAllowanceUsed(info = {}) {
   if (!info.allowanceUsed) body = t('premium.needed');
   else if (info.premiumRequired === false) body = t('premium.fair_use', { n: info.allowance ?? '', date });
   else body = t(`premium.free_used_${feature}`, { n: info.allowance ?? 5, date });
-  const buttons = [{ text: 'OK', style: 'cancel' }];
-  if (Platform.OS === 'android' && info.premiumRequired !== false) {
-    buttons.push({ text: t('premium.learn_more'), onPress: () => Linking.openURL('https://uaeangler.com/ocean-sentinel#pricing') });
-  }
-  Alert.alert(t('premium.limit_title'), body, buttons);
+  // No price and no payment link on any platform: Premium is bought on the
+  // website only, and Apple and Google forbid steering to outside payment.
+  Alert.alert(t('premium.limit_title'), body, [{ text: 'OK', style: 'cancel' }]);
 }
