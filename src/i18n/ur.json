@@ -820,5 +820,16 @@
   "emirate.ajman": "عجمان",
   "emirate.umm-al-quwain": "ام القیوین",
   "emirate.ras-al-khaimah": "راس الخیمہ",
-  "emirate.fujairah": "فجیرہ"
+  "emirate.fujairah": "فجیرہ",
+  "premium.limit_title": "مفت کوٹا ختم",
+  "premium.free_used_identify": "آپ اس مہینے کی {n} مفت مچھلی شناخت استعمال کر چکے ہیں۔ یہ {date} کو دوبارہ ملیں گی۔ تصویر کے ساتھ ایک شکار درج کریں اور ایک اور پائیں۔ آپ کے UAEAngler اکاؤنٹ پر Premium حد کو ہر مہینے 300 تک بڑھا دیتا ہے۔",
+  "premium.free_used_pollution": "آپ اس مہینے کی پانی کی {n} مفت جانچ استعمال کر چکے ہیں۔ یہ {date} کو دوبارہ ملیں گی۔ آپ کے UAEAngler اکاؤنٹ پر Premium حد کو ہر مہینے 100 تک بڑھا دیتا ہے۔",
+  "premium.fair_use": "آپ اس مہینے کی {n} کی حد تک پہنچ گئے ہیں۔ یہ {date} کو دوبارہ شروع ہوگی۔",
+  "premium.needed": "اس AI فیچر کے لیے آپ کے UAEAngler اکاؤنٹ پر Ocean Sentinel Premium درکار ہے۔ فعال ہوتے ہی یہ یہاں خود بخود کھل جائے گا۔",
+  "premium.learn_more": "مزید جانیں",
+  "profile.ai_title": "اس مہینے AI",
+  "profile.ai_premium": "Premium فعال ہے",
+  "profile.ai_identify": "مچھلی شناخت: {n} میں سے {left} باقی",
+  "profile.ai_pollution": "پانی کی جانچ: {n} میں سے {left} باقی",
+  "profile.ai_bonus": "تصویر کے ساتھ درج ہر شکار پر ایک مفت مچھلی شناخت ملتی ہے، ہر مہینے 5 تک۔"
 }

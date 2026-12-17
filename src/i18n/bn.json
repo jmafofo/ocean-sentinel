@@ -820,5 +820,16 @@
   "emirate.ajman": "আজমান",
   "emirate.umm-al-quwain": "উম্ম আল কুওয়াইন",
   "emirate.ras-al-khaimah": "রাস আল খাইমাহ",
-  "emirate.fujairah": "ফুজাইরাহ"
+  "emirate.fujairah": "ফুজাইরাহ",
+  "premium.limit_title": "ফ্রি কোটা শেষ",
+  "premium.free_used_identify": "এই মাসের {n}টি ফ্রি মাছ শনাক্তকরণ আপনি ব্যবহার করে ফেলেছেন। {date} তারিখে আবার পাবেন। ছবিসহ একটি ক্যাচ লগ করুন, আরও একটি পাবেন। আপনার UAEAngler অ্যাকাউন্টে Premium সীমা মাসে ৩০০ পর্যন্ত বাড়ায়।",
+  "premium.free_used_pollution": "এই মাসের {n}টি ফ্রি পানি পরীক্ষা আপনি ব্যবহার করে ফেলেছেন। {date} তারিখে আবার পাবেন। আপনার UAEAngler অ্যাকাউন্টে Premium সীমা মাসে ১০০ পর্যন্ত বাড়ায়।",
+  "premium.fair_use": "এই মাসের {n}টির সীমায় পৌঁছে গেছেন। {date} তারিখে আবার শুরু হবে।",
+  "premium.needed": "এই AI ফিচারের জন্য আপনার UAEAngler অ্যাকাউন্টে Ocean Sentinel Premium দরকার। চালু হলেই এখানে নিজে থেকে খুলে যাবে।",
+  "premium.learn_more": "আরও জানুন",
+  "profile.ai_title": "এই মাসে AI",
+  "profile.ai_premium": "Premium চালু আছে",
+  "profile.ai_identify": "মাছ শনাক্তকরণ: {n}টির মধ্যে {left}টি বাকি",
+  "profile.ai_pollution": "পানি পরীক্ষা: {n}টির মধ্যে {left}টি বাকি",
+  "profile.ai_bonus": "ছবিসহ লগ করা প্রতিটি ক্যাচে একটি ফ্রি মাছ শনাক্তকরণ যোগ হয়, মাসে সর্বোচ্চ ৫টি।"
 }

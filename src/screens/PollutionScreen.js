@@ -1,5 +1,5 @@
 import { shrinkPhoto } from '../services/photo';
-import { PREMIUM_MESSAGE, showPremiumNeeded } from '../services/premium';
+import { ALLOWANCE_USED, showAllowanceUsed } from '../services/premium';
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView, StyleSheet,
@@ -105,7 +105,7 @@ export default function PollutionScreen({ navigation }) {
     try {
       setResults(await analyzePollution(image.uri));
     } catch (error) {
-      if (error?.message === PREMIUM_MESSAGE) showPremiumNeeded();
+      if (error?.message === ALLOWANCE_USED) showAllowanceUsed(error.allowance);
       else Alert.alert(t('pollution.analysis_error_title'), error?.message || t('pollution.analysis_error_msg'));
       console.error('Analysis error:', error);
     } finally {

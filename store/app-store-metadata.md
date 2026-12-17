@@ -53,7 +53,7 @@ WATER QUALITY
 Photograph coastal water for an indication of visible pollution: algae, cloudy water, discolouration and floating debris.
 
 FREE AND PREMIUM
-Ocean Sentinel is free, with 5 identifications a day. Premium removes the daily limit.
+Ocean Sentinel is free. Every account gets 5 fish identifications and 5 water checks a month, plus one more identification for each catch logged with a photo (up to 5). Premium on your UAEAngler account raises the limits.
 
 YOUR DATA
 A free UAEAngler account is needed. Your location is used only while the app is open, to record where a fish was caught and to filter results. You can delete your account at any time from Profile in the app.
@@ -96,7 +96,7 @@ https://uaeangler.com/privacy-policy
 
 ### "What's New" (for v1.0 this field is not shown, but write it for future updates)
 ```
-Delete your account from Profile. Report posts and comments, and block members, in the community. A clear message when you reach the daily identification limit.
+Delete your account from Profile. Report posts and comments, and block members, in the community. Your free fish identifications and water checks for the month are shown on Profile, with a clear message when they are used.
 ```
 
 ---
@@ -141,7 +141,7 @@ Ocean Sentinel uses a UAEAngler account (email or Google). A demo account is pro
 2. Tap the camera, photograph a fish or pick one from the gallery; the result appears in a few seconds.
 3. Community: open any post, tap ••• to report it or block its author; long-press a comment to report or block.
 4. Account deletion: Profile > Delete Account.
-Free accounts have 5 identifications a day. Location is used only while the app is open.
+Free accounts have 5 identifications and 5 water checks a month. Location is used only while the app is open.
 ```
 
 ### Demo Account
@@ -153,13 +153,14 @@ Required. Create a dedicated reviewer account and enter it in App Store Connect.
 
 | Tier | Price | Notes |
 |------|-------|-------|
-| Free download | Free | Core identification + diary |
-| Premium (annual) | AED 39/year (same price as the website) | Unlimited identifications |
+| Free download | Free | 5 fish IDs + 5 water checks a month (+1 ID per catch logged with a photo, up to 5) |
+| Premium | Sold on uaeangler.com only: AED 14.99 a month or AED 99 a year | Up to 300 fish IDs and 100 water checks a month |
 
-> **TODO:** Create the in-app purchase in App Store Connect once enrolled:
-> - Product ID: `com.oceansentinel.app.premium_annual`
-> - Reference name: Ocean Sentinel Premium
-> - Price: the tier nearest AED 39
+> Joseph's decision 2026-12-17: all payment on the website; the app sells nothing
+> and shows no price or purchase link on iOS. Premium belongs to the UAEAngler
+> account and switches on when the angler signs in. Apple 3.1.3(b) expects the
+> same items to be offered as in-app purchases too, so review may ask for that;
+> reply that the app offers no purchase of any kind (3.1.3(f)-style companion).
 
 ---
 
@@ -173,7 +174,6 @@ Once Apple Developer Program enrollment is approved:
 - [ ] Go to [developer.apple.com/account](https://developer.apple.com/account) → Membership → note **Team ID** → add to `eas.json` as `appleTeamId`
 - [ ] Run: `eas build --platform ios --profile production`
 - [ ] Create screenshots (5 per device size — see plan above)
-- [ ] Set up in-app purchase `com.oceansentinel.app.premium_annual`
 - [ ] Create support page at `uaeangler.com/support`
 - [ ] Submit for App Store review
 

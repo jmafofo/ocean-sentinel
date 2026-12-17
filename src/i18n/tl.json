@@ -820,5 +820,16 @@
   "emirate.ajman": "Ajman",
   "emirate.umm-al-quwain": "Umm Al Quwain",
   "emirate.ras-al-khaimah": "Ras Al Khaimah",
-  "emirate.fujairah": "Fujairah"
+  "emirate.fujairah": "Fujairah",
+  "premium.limit_title": "Naubos na ang libreng allowance",
+  "premium.free_used_identify": "Nagamit mo na ang {n} libreng fish identification ngayong buwan. Babalik ang mga ito sa {date}. Mag-log ng catch na may litrato para sa isa pa. Itinataas ng Premium sa UAEAngler account mo ang limitasyon sa 300 kada buwan.",
+  "premium.free_used_pollution": "Nagamit mo na ang {n} libreng water check ngayong buwan. Babalik ang mga ito sa {date}. Itinataas ng Premium sa UAEAngler account mo ang limitasyon sa 100 kada buwan.",
+  "premium.fair_use": "Naabot mo na ang limitasyon ngayong buwan na {n}. Magre-reset ito sa {date}.",
+  "premium.needed": "Kailangan ng AI feature na ito ang Ocean Sentinel Premium sa UAEAngler account mo. Kapag aktibo na, kusa itong bubukas dito.",
+  "premium.learn_more": "Alamin pa",
+  "profile.ai_title": "AI NGAYONG BUWAN",
+  "profile.ai_premium": "Aktibo ang Premium",
+  "profile.ai_identify": "Fish identification: {left} sa {n} ang natitira",
+  "profile.ai_pollution": "Water check: {left} sa {n} ang natitira",
+  "profile.ai_bonus": "Bawat catch na i-log mo na may litrato ay nagdadagdag ng isang libreng fish identification, hanggang 5 kada buwan."
 }

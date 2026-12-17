@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { identifyFish } from '../services/fishIdentifier';
-import { showPremiumNeeded } from '../services/premium';
+import { ALLOWANCE_USED, showAllowanceUsed } from '../services/premium';
 import { t } from '../i18n';
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
@@ -152,8 +152,8 @@ export default function CameraScreen({ navigation }) {
       setCapturedUri(null);
     } catch (err) {
       const msg = err.message ?? '';
-      if (msg === 'PREMIUM_REQUIRED') {
-        showPremiumNeeded();
+      if (msg === ALLOWANCE_USED) {
+        showAllowanceUsed(err.allowance);
         return;
       }
       let userMessage;

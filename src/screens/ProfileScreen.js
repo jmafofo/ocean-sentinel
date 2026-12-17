@@ -9,7 +9,7 @@ import * as Updates from 'expo-updates';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { isLoggedIn, getUser, logout } from '../services/auth';
-import { deleteAccount, getMyProfile } from '../services/api';
+import { deleteAccount, getMyProfile, getAiAllowance } from '../services/api';
 import { getSightingCount, getUniqueSpeciesCount } from '../services/database';
 import LoginScreen from './LoginScreen';
 import { t, dirIcon } from '../i18n';
@@ -31,6 +31,7 @@ export default function ProfileScreen({ route, navigation }) {
   const [loggedIn, setLoggedIn] = useState(null);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [allowance, setAllowance] = useState(null);
   const [catchCount, setCatchCount] = useState(null);
   const [speciesCount, setSpeciesCount] = useState(null);
 
@@ -45,6 +46,7 @@ export default function ProfileScreen({ route, navigation }) {
       ]);
       setUser(u);
       getMyProfile().then(setProfile);
+      getAiAllowance().then(setAllowance);
       setCatchCount(catches);
       setSpeciesCount(species);
     } else {
@@ -184,6 +186,26 @@ export default function ProfileScreen({ route, navigation }) {
           </View>
         </View>
 
+        {/* AI allowance: free each month, raised by Premium on the account */}
+        {allowance?.features ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>// {t('profile.ai_title')}</Text>
+            <View style={styles.aiCard}>
+              {allowance.premium ? <Text style={styles.aiPremium}>{t('profile.ai_premium')}</Text> : null}
+              {['identify', 'pollution'].map((f) => {
+                const a = allowance.features[f];
+                if (!a) return null;
+                return (
+                  <Text key={f} style={styles.aiLine}>
+                    {t(`profile.ai_${f}`, { left: a.remaining, n: a.allowance })}
+                  </Text>
+                );
+              })}
+              {!allowance.premium ? <Text style={styles.aiHint}>{t('profile.ai_bonus')}</Text> : null}
+            </View>
+          </View>
+        ) : null}
+
         {/* Actions */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>// {t('profile.settings')}</Text>
@@ -321,4 +343,8 @@ const styles = StyleSheet.create({
   },
   actionText: { color: C.text, fontSize: 14, fontWeight: '600', flex: 1 },
   actionUrl: { color: C.dim, fontSize: 12, marginTop: 2 },
+  aiCard: { backgroundColor: C.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: C.border, gap: 6 },
+  aiPremium: { color: C.accent, fontSize: 13, fontWeight: '700' },
+  aiLine: { color: C.text, fontSize: 14 },
+  aiHint: { color: C.dim, fontSize: 12, marginTop: 2 },
 });

@@ -820,5 +820,16 @@
   "emirate.ajman": "عجمان",
   "emirate.umm-al-quwain": "ام‌القیوین",
   "emirate.ras-al-khaimah": "راس‌الخیمه",
-  "emirate.fujairah": "فجیره"
+  "emirate.fujairah": "فجیره",
+  "premium.limit_title": "سهمیه رایگان تمام شد",
+  "premium.free_used_identify": "{n} شناسایی رایگان ماهی این ماه را استفاده کرده‌اید. در {date} دوباره در دسترس است. یک صید را با عکس ثبت کنید تا یکی دیگر بگیرید. Premium روی حساب UAEAngler شما سقف را به ماهی ۳۰۰ می‌رساند.",
+  "premium.free_used_pollution": "{n} بررسی رایگان آب این ماه را استفاده کرده‌اید. در {date} دوباره در دسترس است. Premium روی حساب UAEAngler شما سقف را به ماهی ۱۰۰ می‌رساند.",
+  "premium.fair_use": "به سقف این ماه یعنی {n} رسیده‌اید. در {date} دوباره شروع می‌شود.",
+  "premium.needed": "این قابلیت هوش مصنوعی به Ocean Sentinel Premium روی حساب UAEAngler شما نیاز دارد. به‌محض فعال شدن، اینجا خودکار باز می‌شود.",
+  "premium.learn_more": "بیشتر بدانید",
+  "profile.ai_title": "هوش مصنوعی این ماه",
+  "profile.ai_premium": "Premium فعال است",
+  "profile.ai_identify": "شناسایی ماهی: {left} از {n} باقی مانده",
+  "profile.ai_pollution": "بررسی آب: {left} از {n} باقی مانده",
+  "profile.ai_bonus": "هر صیدی که با عکس ثبت کنید یک شناسایی رایگان ماهی اضافه می‌کند، تا ۵ بار در ماه."
 }

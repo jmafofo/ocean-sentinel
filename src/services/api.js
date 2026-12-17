@@ -1,4 +1,5 @@
 import { getLanguage, t } from '../i18n';
+import { allowanceError } from './premium';
 /**
  * UAE Angler API Service
  *
@@ -174,11 +175,11 @@ export async function identifyFish(imageUri, location = null) {
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
-    if (res.status === 402) {
-      // AI features are for Ocean Sentinel Premium members. Premium is paid on
-      // uaeangler.com and read from the account on every request, so it
-      // switches on here as soon as payment is received.
-      throw new Error('PREMIUM_REQUIRED');
+    if (res.status === 402 || (res.status === 429 && errBody.allowanceUsed)) {
+      // The free allowance (or Premium's fair-use limit) is used for this
+      // period. Premium is paid on uaeangler.com and read from the account on
+      // every request, so it switches on here as soon as payment is received.
+      throw allowanceError(errBody);
     }
     const msg = errBody.error ?? t('errors.identify_failed', { status: res.status });
     throw new Error(msg);
@@ -808,3 +809,14 @@ export async function joinGroup(args) {
 }
 export const fetchPublicGroups = async (emirate) => (await chatJson(`/api/conversations/public${emirate ? `?emirate=${emirate}` : ''}`)).groups ?? [];
 export const inviteLink = (code) => `${API_BASE}/community/messages?join=${code}`;
+
+/** What the signed-in angler has left of each AI feature this period; null if unknown. */
+export async function getAiAllowance() {
+  try {
+    const res = await apiFetch('/api/ai-allowance');
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}

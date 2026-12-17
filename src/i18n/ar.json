@@ -820,5 +820,16 @@
   "emirate.ajman": "عجمان",
   "emirate.umm-al-quwain": "أم القيوين",
   "emirate.ras-al-khaimah": "رأس الخيمة",
-  "emirate.fujairah": "الفجيرة"
+  "emirate.fujairah": "الفجيرة",
+  "premium.limit_title": "انتهت الحصة المجانية",
+  "premium.free_used_identify": "استخدمت تعرّفاتك المجانية الـ{n} على الأسماك لهذا الشهر. تتجدد في {date}. سجّل صيدًا مع صورة لتحصل على تعرّف إضافي. ويرفع Premium على حسابك في UAEAngler الحد إلى 300 شهريًا.",
+  "premium.free_used_pollution": "استخدمت فحوصاتك المجانية الـ{n} للمياه لهذا الشهر. تتجدد في {date}. ويرفع Premium على حسابك في UAEAngler الحد إلى 100 شهريًا.",
+  "premium.fair_use": "بلغت حد هذا الشهر وهو {n}. يتجدد في {date}.",
+  "premium.needed": "تحتاج هذه الميزة إلى Ocean Sentinel Premium على حسابك في UAEAngler. وبمجرد تفعيله تعمل هنا تلقائيًا.",
+  "premium.learn_more": "اعرف المزيد",
+  "profile.ai_title": "الذكاء الاصطناعي هذا الشهر",
+  "profile.ai_premium": "Premium مفعّل",
+  "profile.ai_identify": "التعرّف على الأسماك: متبقٍ {left} من {n}",
+  "profile.ai_pollution": "فحوصات المياه: متبقٍ {left} من {n}",
+  "profile.ai_bonus": "كل صيد تسجّله مع صورة يضيف تعرّفًا مجانيًا واحدًا، حتى 5 شهريًا."
 }

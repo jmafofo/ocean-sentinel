@@ -820,5 +820,16 @@
   "emirate.ajman": "Аджман",
   "emirate.umm-al-quwain": "Умм-эль-Кайвайн",
   "emirate.ras-al-khaimah": "Рас-эль-Хайма",
-  "emirate.fujairah": "Фуджейра"
+  "emirate.fujairah": "Фуджейра",
+  "premium.limit_title": "Бесплатный лимит исчерпан",
+  "premium.free_used_identify": "Вы использовали {n} бесплатных определений рыб в этом месяце. Они вернутся {date}. Запишите улов с фото, чтобы получить ещё одно. Premium в вашем аккаунте UAEAngler поднимает лимит до 300 в месяц.",
+  "premium.free_used_pollution": "Вы использовали {n} бесплатных проверок воды в этом месяце. Они вернутся {date}. Premium в вашем аккаунте UAEAngler поднимает лимит до 100 в месяц.",
+  "premium.fair_use": "Вы достигли лимита этого месяца: {n}. Он обновится {date}.",
+  "premium.needed": "Для этой ИИ-функции нужен Ocean Sentinel Premium в вашем аккаунте UAEAngler. Как только он активен, функция включится здесь сама.",
+  "premium.learn_more": "Подробнее",
+  "profile.ai_title": "ИИ В ЭТОМ МЕСЯЦЕ",
+  "profile.ai_premium": "Premium включён",
+  "profile.ai_identify": "Определение рыб: осталось {left} из {n}",
+  "profile.ai_pollution": "Проверки воды: осталось {left} из {n}",
+  "profile.ai_bonus": "Каждый улов, записанный с фото, даёт одно бесплатное определение, до 5 в месяц."
 }

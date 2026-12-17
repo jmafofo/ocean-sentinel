@@ -820,5 +820,16 @@
   "emirate.ajman": "அஜ்மான்",
   "emirate.umm-al-quwain": "உம் அல் குவைன்",
   "emirate.ras-al-khaimah": "ராஸ் அல் கைமா",
-  "emirate.fujairah": "புஜைரா"
+  "emirate.fujairah": "புஜைரா",
+  "premium.limit_title": "இலவச ஒதுக்கீடு முடிந்தது",
+  "premium.free_used_identify": "இந்த மாதத்தின் {n} இலவச மீன் அடையாளங்களைப் பயன்படுத்திவிட்டீர்கள். {date} அன்று மீண்டும் கிடைக்கும். படத்துடன் ஒரு பிடிப்பைப் பதிவு செய்தால் இன்னொன்று கிடைக்கும். உங்கள் UAEAngler கணக்கில் Premium வரம்பை மாதம் 300 ஆக உயர்த்தும்.",
+  "premium.free_used_pollution": "இந்த மாதத்தின் {n} இலவச நீர் சோதனைகளைப் பயன்படுத்திவிட்டீர்கள். {date} அன்று மீண்டும் கிடைக்கும். உங்கள் UAEAngler கணக்கில் Premium வரம்பை மாதம் 100 ஆக உயர்த்தும்.",
+  "premium.fair_use": "இந்த மாதத்தின் {n} வரம்பை அடைந்துவிட்டீர்கள். {date} அன்று மீண்டும் தொடங்கும்.",
+  "premium.needed": "இந்த AI வசதிக்கு உங்கள் UAEAngler கணக்கில் Ocean Sentinel Premium தேவை. இயங்கத் தொடங்கியதும் இங்கே தானாகத் திறக்கும்.",
+  "premium.learn_more": "மேலும் அறிய",
+  "profile.ai_title": "இந்த மாதம் AI",
+  "profile.ai_premium": "Premium இயங்குகிறது",
+  "profile.ai_identify": "மீன் அடையாளம்: {n}-இல் {left} மீதம்",
+  "profile.ai_pollution": "நீர் சோதனை: {n}-இல் {left} மீதம்",
+  "profile.ai_bonus": "படத்துடன் பதிவு செய்யும் ஒவ்வொரு பிடிப்புக்கும் ஒரு இலவச மீன் அடையாளம் கூடும், மாதம் 5 வரை."
 }

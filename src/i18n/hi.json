@@ -820,5 +820,16 @@
   "emirate.ajman": "अजमान",
   "emirate.umm-al-quwain": "उम्म अल क़ुवैन",
   "emirate.ras-al-khaimah": "रास अल ख़ैमाह",
-  "emirate.fujairah": "फ़ुजैरा"
+  "emirate.fujairah": "फ़ुजैरा",
+  "premium.limit_title": "फ्री कोटा खत्म",
+  "premium.free_used_identify": "आपने इस महीने की {n} फ्री मछली पहचान इस्तेमाल कर ली हैं। ये {date} को फिर मिलेंगी। फोटो के साथ एक कैच दर्ज करें और एक और पाएं। आपके UAEAngler अकाउंट पर Premium सीमा को हर महीने 300 तक बढ़ा देता है।",
+  "premium.free_used_pollution": "आपने इस महीने की {n} फ्री पानी की जांच इस्तेमाल कर ली हैं। ये {date} को फिर मिलेंगी। आपके UAEAngler अकाउंट पर Premium सीमा को हर महीने 100 तक बढ़ा देता है।",
+  "premium.fair_use": "आप इस महीने की {n} की सीमा तक पहुंच गए हैं। यह {date} को फिर शुरू होगी।",
+  "premium.needed": "इस AI फीचर के लिए आपके UAEAngler अकाउंट पर Ocean Sentinel Premium चाहिए। चालू होते ही यह यहां अपने आप खुल जाएगा।",
+  "premium.learn_more": "और जानें",
+  "profile.ai_title": "इस महीने AI",
+  "profile.ai_premium": "Premium चालू है",
+  "profile.ai_identify": "मछली पहचान: {n} में से {left} बाकी",
+  "profile.ai_pollution": "पानी की जांच: {n} में से {left} बाकी",
+  "profile.ai_bonus": "फोटो के साथ दर्ज हर कैच पर एक फ्री मछली पहचान मिलती है, हर महीने 5 तक।"
 }

@@ -820,5 +820,16 @@
   "emirate.ajman": "അജ്മാൻ",
   "emirate.umm-al-quwain": "ഉമ്മുൽ ഖുവൈൻ",
   "emirate.ras-al-khaimah": "റാസൽ ഖൈമ",
-  "emirate.fujairah": "ഫുജൈറ"
+  "emirate.fujairah": "ഫുജൈറ",
+  "premium.limit_title": "സൗജന്യ വിഹിതം തീർന്നു",
+  "premium.free_used_identify": "ഈ മാസത്തെ {n} സൗജന്യ മീൻ തിരിച്ചറിയലുകൾ നിങ്ങൾ ഉപയോഗിച്ചു. {date}-ന് വീണ്ടും ലഭിക്കും. ഫോട്ടോയോടെ ഒരു മീൻ രേഖപ്പെടുത്തിയാൽ ഒന്നുകൂടി കിട്ടും. നിങ്ങളുടെ UAEAngler അക്കൗണ്ടിലെ Premium പരിധി മാസം 300 ആയി ഉയർത്തും.",
+  "premium.free_used_pollution": "ഈ മാസത്തെ {n} സൗജന്യ വെള്ള പരിശോധനകൾ നിങ്ങൾ ഉപയോഗിച്ചു. {date}-ന് വീണ്ടും ലഭിക്കും. നിങ്ങളുടെ UAEAngler അക്കൗണ്ടിലെ Premium പരിധി മാസം 100 ആയി ഉയർത്തും.",
+  "premium.fair_use": "ഈ മാസത്തെ {n} എന്ന പരിധിയിൽ എത്തി. {date}-ന് വീണ്ടും തുടങ്ങും.",
+  "premium.needed": "ഈ AI സൗകര്യത്തിന് നിങ്ങളുടെ UAEAngler അക്കൗണ്ടിൽ Ocean Sentinel Premium വേണം. സജീവമായാലുടൻ ഇവിടെ തനിയെ തുറക്കും.",
+  "premium.learn_more": "കൂടുതൽ അറിയാം",
+  "profile.ai_title": "ഈ മാസം AI",
+  "profile.ai_premium": "Premium സജീവമാണ്",
+  "profile.ai_identify": "മീൻ തിരിച്ചറിയൽ: {n}-ൽ {left} ബാക്കി",
+  "profile.ai_pollution": "വെള്ള പരിശോധന: {n}-ൽ {left} ബാക്കി",
+  "profile.ai_bonus": "ഫോട്ടോയോടെ രേഖപ്പെടുത്തുന്ന ഓരോ മീനിനും ഒരു സൗജന്യ തിരിച്ചറിയൽ കൂടി, മാസം 5 വരെ."
 }

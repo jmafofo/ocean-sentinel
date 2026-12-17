@@ -820,5 +820,16 @@
   "emirate.ajman": "阿治曼",
   "emirate.umm-al-quwain": "乌姆盖万",
   "emirate.ras-al-khaimah": "哈伊马角",
-  "emirate.fujairah": "富查伊拉"
+  "emirate.fujairah": "富查伊拉",
+  "premium.limit_title": "免费额度已用完",
+  "premium.free_used_identify": "你本月的 {n} 次免费识鱼已用完，{date} 恢复。记录一条带照片的渔获可再得 1 次。在你的 UAEAngler 账户开通 Premium 可将上限提高到每月 300 次。",
+  "premium.free_used_pollution": "你本月的 {n} 次免费水质检查已用完，{date} 恢复。在你的 UAEAngler 账户开通 Premium 可将上限提高到每月 100 次。",
+  "premium.fair_use": "你已达到本月 {n} 次的上限，{date} 重置。",
+  "premium.needed": "此 AI 功能需要在你的 UAEAngler 账户开通 Ocean Sentinel Premium。开通后会在这里自动启用。",
+  "premium.learn_more": "了解更多",
+  "profile.ai_title": "本月 AI",
+  "profile.ai_premium": "Premium 已开通",
+  "profile.ai_identify": "识鱼：剩余 {left} / {n} 次",
+  "profile.ai_pollution": "水质检查：剩余 {left} / {n} 次",
+  "profile.ai_bonus": "每记录一条带照片的渔获，额外获得 1 次免费识鱼，每月最多 5 次。"
 }
